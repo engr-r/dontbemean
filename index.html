@@ -244,6 +244,80 @@
             font-size: 0.9rem; color: var(--text-secondary); display: none; 
         }
 
+                /* ─── DIRECT OVERLAY INK (UNDERLINE / WRITE OVER EXAM) ─── */
+        #examInkCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 30;
+            pointer-events: none;
+            touch-action: none;
+        }
+        #examInkCanvas.ink-active { pointer-events: auto; }
+        #examInkCanvas.ink-draw { cursor: crosshair; }
+        #examInkCanvas.ink-erase { cursor: cell; }
+
+                .ink-btn { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer; }
+        .ink-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .ink-btn:disabled { opacity: 0.3; pointer-events: none; }
+        .ink-btn.small { height: 28px; }
+        .ink-btn.small.active { background: rgba(37,99,235,0.4); color: #fff; }
+        .ink-btn.danger { color: var(--accent-red); }
+        #inkDrawBtn.active { background: #f59e0b; color: #020617; }
+        #inkEraseBtn.active { background: #2563eb; color: #fff; }
+        #inkPassBtn.active { background: #059669; color: #fff; }
+        .ink-sep { width: 20px; height: 1px; margin: 3px 0; background: rgba(255,255,255,0.12); }
+        .ink-flyout { position: absolute; right: calc(100% + 10px); bottom: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #070d19; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+        .ink-flyout.hidden { display: none; }
+        .ink-swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+        .ink-swatch.active { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.3); }
+        @media (max-height: 700px) { .ink-btn { height: 30px; } .ink-btn.small { height: 24px; } .ink-sep { margin: 1px 0; } }
+        /* tooltips open to the left of the vertical bar */
+        #examInkToolbar [data-tooltip]::after,
+        #examInkToolbar [data-tooltip]:hover::after { bottom: auto; left: auto; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); }
+        @media (hover: none) { #examInkToolbar [data-tooltip]::after { display: none; } }
+        /* keeps the cards clear of the bar in Focus mode */
+        body.focus-mode #examActiveView { padding-right: 3.5rem; }
+
+                /* ─── EXAM TOP BAR ─── */
+        .exam-bar { container-type: inline-size; }
+        .exam-bar-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+        .exam-bar-timer {
+            flex: 1; text-align: center; white-space: nowrap;
+            font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 1.15rem; color: #34d399;
+        }
+        .bar-btn {
+            min-width: 36px; height: 36px; padding: 0 12px; border-radius: 10px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); background: rgba(255,255,255,0.05);
+        }
+        .bar-btn:disabled { opacity: 0.3; pointer-events: none; }
+        .bar-btn.ready { background: rgba(59,126,248,0.35); color: #fff; }
+        #submitExamBtn { background: var(--blue-glow); color: #fff; }
+        #pauseExamBtn .btn-label { display: none; }
+        .exam-menu {
+            position: absolute; right: 0; top: calc(100% + 8px); width: 220px; padding: 6px; border-radius: 12px;
+            background: #0b1426; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+        }
+        .exam-menu.hidden { display: none; }
+        .menu-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 0.85rem; color: var(--text-primary); cursor: pointer; }
+        .menu-item:hover { background: rgba(255,255,255,0.07); }
+        .menu-item i { width: 16px; text-align: center; opacity: 0.8; }
+        @container (max-width: 420px) {
+            .exam-bar-row { flex-wrap: wrap; }
+            .exam-bar-timer { order: -1; flex-basis: 100%; }
+            #rapidModeNavContainer { margin-right: auto; }
+        }
+
+        /* ─── FOCUS MODE ─── */
+        body.exam-live main { min-height: 0; }
+        body.focus-mode > header,
+        body.focus-mode #mobileSidebar,
+        body.focus-mode #sidebarOverlay { display: none !important; }
+        body.focus-mode > div.max-w-7xl { max-width: 100%; padding: 0; }
+        body.focus-mode main { height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
+
         .badge-sure-correct { background: rgba(16,185,129,0.15); color: #34d399; }
         .badge-sure-wrong { background: rgba(248,113,113,0.15); color: #f87171; }
         .badge-unsure-correct { background: rgba(251,191,36,0.15); color: #fbbf24; }
@@ -338,10 +412,10 @@
                 <div style="width: 1px; height: 16px; background: var(--border-subtle); margin: 0 8px;"></div>
 
                 <button onclick="openExportModal()" class="header-icon-btn hover:text-blue-400" data-tooltip="Export Backup Save File" title="Export Save File">
-                    <i class="fa-solid fa-upload"></i>
+                                       <i class="fa-solid fa-file-arrow-down"></i>
                 </button>
                 <button onclick="openImportModal()" class="header-icon-btn hover:text-blue-400" data-tooltip="Import Backup Save File" title="Import Save File">
-                    <i class="fa-solid fa-download"></i>
+                                        <i class="fa-solid fa-file-arrow-up"></i>
                 </button>
             </div>
         </div>
@@ -517,7 +591,7 @@
                         <!-- Rapid Mode Toggle -->
                         <label class="flex items-center gap-2 cursor-pointer text-xs font-medium text-white/80 hover:text-white select-none" data-tooltip="One Question Per View + Instant Feedback">
                             <input type="checkbox" id="rapidModeToggle" class="accent-cyan-400 w-3.5 h-3.5 rounded cursor-pointer" onchange="toggleRapidModeSetting(this.checked)">
-                            <span>Rapid Mode</span>
+                                                       <span><i class="fa-solid fa-bolt text-cyan-400 mr-1"></i>Rapid Mode</span>
                         </label>
                         <div class="w-px h-5 bg-white/10"></div>
 
@@ -526,7 +600,7 @@
                             <i class="fa-solid fa-file-import"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Upload</span>
                         </button>
                         <button onclick="generateRetake()" class="icon-btn-raw hover:text-amber-400" data-tooltip="Generate Weak-Point Retake" title="Generate Retake">
-                            <i class="fa-solid fa-bolt"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Retake</span>
+                                                       <i class="fa-solid fa-repeat"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Retake</span>
                         </button>
                         <button onclick="clearExamHistory()" class="icon-btn-raw hover:text-red-400 ml-auto xl:ml-1" data-tooltip="Clear Exam History" title="Clear Past History">
                             <i class="fa-solid fa-trash-can"></i>
@@ -554,36 +628,68 @@
         
                 <!-- Active Exam View with Frozen Mobile & Desktop Action Bar -->
                 
-                <div id="examActiveView" class="hidden px-4 sm:px-6 md:px-8 pt-20 md:pt-6 pb-36 max-w-4xl mx-auto w-full">
-                    <div class="mobile-frozen-bar md:sticky md:top-0 z-40 bg-[#030814]/95 backdrop-blur-md border-b border-white/10 rounded-b-2xl shadow-xl px-3 py-2.5 sm:px-6 sm:py-4 mb-6 flex items-center justify-between w-full box-border relative">
-                        
-                        <!-- LEFT ALIGNED: Actions -->
-                        <div class="flex items-center gap-1.5 sm:gap-2.5 z-10 relative">
-                            <div class="hidden lg:flex font-medium text-blue-300 text-sm md:text-base items-center truncate max-w-[150px] mr-2" id="activeExamName"></div>
-                            
-                            <button onclick="exportActiveExam()" class="action-btn hover:text-white hidden md:flex justify-center px-3 py-2" style="background:rgba(255,255,255,0.05); border:1px solid var(--border-subtle); color:var(--text-secondary);" data-tooltip="Export Exam">
-                                <i class="fa-solid fa-file-export"></i><span class="ml-1.5">Export</span>
+                                    <div id="examActiveView" class="hidden relative pl-4 pr-10 sm:pl-6 sm:pr-8 md:px-8 pt-2 md:pt-6 pb-16 max-w-4xl mx-auto w-full">
+                    <canvas id="examInkCanvas"></canvas>
+
+                                        <div id="examInkToolbar" class="fixed right-1 sm:right-2 bottom-3 z-50 flex flex-col items-center gap-0.5 p-1 rounded-2xl bg-[#070d19]/95 border border-white/15 shadow-2xl backdrop-blur-md">
+                        <button type="button" id="inkDrawBtn" onclick="setInkMode('draw')" class="ink-btn" data-tooltip="Draw" aria-label="Draw"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" id="inkEraseBtn" onclick="setInkMode('erase')" class="ink-btn" data-tooltip="Erase" aria-label="Erase"><i class="fa-solid fa-eraser"></i></button>
+                        <div id="inkEraserTypes" class="hidden flex-col items-center gap-0.5 rounded-lg bg-white/5">
+                            <button type="button" data-eraser="stroke" onclick="setInkEraserType('stroke')" class="ink-btn small active" data-tooltip="Stroke eraser" aria-label="Stroke eraser"><i class="fa-solid fa-signature"></i></button>
+                            <button type="button" data-eraser="pixel" onclick="setInkEraserType('pixel')" class="ink-btn small" data-tooltip="Pixel eraser" aria-label="Pixel eraser"><i class="fa-solid fa-braille"></i></button>
+                        </div>
+                        <button type="button" id="inkPassBtn" onclick="setInkMode('off')" class="ink-btn active" data-tooltip="Click / Scroll" aria-label="Click and scroll"><i class="fa-solid fa-arrow-pointer"></i></button>
+
+                        <div class="ink-sep"></div>
+
+                        <div class="relative">
+                            <button type="button" onclick="toggleInkFlyout('inkColorFlyout')" class="ink-btn" aria-label="Color">
+                                <span id="inkColorDot" class="block w-4 h-4 rounded-full border border-white/40" style="background:#fbbf24"></span>
                             </button>
-                            <button id="pauseExamBtn" onclick="togglePauseExam()" class="action-btn justify-center px-3 py-1.5 sm:px-4 sm:py-2" style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.4); color:var(--accent-amber);" data-tooltip="Pause Exam">
-                                <i class="fa-solid fa-pause"></i><span class="hidden sm:inline ml-1.5">Pause</span>
-                            </button>
-                            <button onclick="exitExamSession()" class="action-btn justify-center px-3 py-1.5 sm:px-4 sm:py-2" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:var(--accent-red);" data-tooltip="Forfeit Exam">
-                                <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline ml-1.5">Exit</span>
-                            </button>
+                            <div id="inkColorFlyout" class="ink-flyout hidden">
+                                <button type="button" class="ink-swatch active" style="background:#fbbf24" data-ink-color="#fbbf24" onclick="setInkColor('#fbbf24')" aria-label="Yellow"></button>
+                                <button type="button" class="ink-swatch" style="background:#f87171" data-ink-color="#f87171" onclick="setInkColor('#f87171')" aria-label="Red"></button>
+                                <button type="button" class="ink-swatch" style="background:#10d88a" data-ink-color="#10d88a" onclick="setInkColor('#10d88a')" aria-label="Green"></button>
+                                <button type="button" class="ink-swatch" style="background:#60a5fa" data-ink-color="#60a5fa" onclick="setInkColor('#60a5fa')" aria-label="Blue"></button>
+                                <button type="button" class="ink-swatch" style="background:#f8fafc" data-ink-color="#f8fafc" onclick="setInkColor('#f8fafc')" aria-label="White"></button>
+                                <input type="color" id="inkColorInput" value="#fbbf24" onchange="setInkColor(this.value); this.blur()" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" aria-label="Custom color">
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <button type="button" onclick="toggleInkFlyout('inkSizeFlyout')" class="ink-btn" aria-label="Thickness"><i class="fa-solid fa-sliders"></i></button>
+                            <div id="inkSizeFlyout" class="ink-flyout hidden">
+                                <input type="range" id="inkSizeInput" min="1" max="48" value="3" oninput="setInkSize(this.value)" onchange="this.blur()" class="w-28 accent-amber-400 cursor-pointer" aria-label="Thickness">
+                                <span id="inkSizeValue" class="font-mono text-[11px] text-white/80 w-8 text-right">3px</span>
+                            </div>
                         </div>
 
-                        <!-- ABSOLUTE CENTER: Timer -->
-                        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0 pointer-events-none">
-                            <div class="font-mono text-base sm:text-2xl text-emerald-400 font-semibold tracking-wide pointer-events-auto" id="examTimerDisplay" data-tooltip="Remaining Exam Time">04:00:00</div>
+                        <div class="ink-sep"></div>
+
+                        <button type="button" id="inkUndoBtn" onclick="undoExamInk()" class="ink-btn" data-tooltip="Undo (Ctrl+Z)" aria-label="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+                        <button type="button" id="inkRedoBtn" onclick="redoExamInk()" class="ink-btn" data-tooltip="Redo (Ctrl+Y)" aria-label="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+                        <button type="button" onclick="clearExamInk()" class="ink-btn danger" data-tooltip="Clear all" aria-label="Clear all"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+
+                                        <div class="exam-bar sticky top-0 z-40 bg-[#030814]/95 backdrop-blur-md border-b border-white/10 rounded-b-2xl shadow-xl px-3 py-2 mb-4 w-full box-border">
+                        <div class="exam-bar-row">
+                            <div id="rapidModeNavContainer" class="hidden flex items-center gap-2"></div>
+
+                            <div class="exam-bar-timer" id="examTimerDisplay">04:00:00</div>
+
+                            <button id="pauseExamBtn" onclick="togglePauseExam()" class="bar-btn" data-tooltip="Pause Exam"><i class="fa-solid fa-pause"></i></button>
+
+                            <div class="relative">
+                                <button id="examMenuBtn" onclick="toggleExamMenu()" class="bar-btn" aria-label="More options"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                <div id="examMenu" class="exam-menu hidden">
+                                    <div id="activeExamName" class="flex items-center gap-2 min-w-0 px-2 py-2 mb-1 border-b border-white/10 text-xs text-blue-300"></div>
+                                    <button id="focusModeBtn" onclick="toggleFocusMode()" class="menu-item"><i class="fa-solid fa-expand"></i>Focus mode</button>
+                                    <button onclick="exportActiveExam()" class="menu-item"><i class="fa-solid fa-file-export"></i>Export</button>
+                                    <button onclick="exitExamSession()" class="menu-item" style="color:var(--accent-red);"><i class="fa-solid fa-right-from-bracket"></i>Exit exam</button>
+                                </div>
+                            </div>
+
+                            <button id="submitExamBtn" onclick="submitExam()" class="bar-btn">Submit</button>
                         </div>
-                        
-                        <!-- RIGHT ALIGNED: Submit -->
-                        <div class="flex items-center justify-end z-10 relative ml-auto">
-                            <button id="submitExamBtn" onclick="submitExam()" class="action-btn shadow-lg shadow-blue-500/20 justify-center px-4 py-1.5 sm:px-5 sm:py-2" style="background:var(--blue-glow); color:white;" data-tooltip="Submit & Grade Exam">
-                                <i class="fa-solid fa-check-double text-sm sm:text-base"></i><span class="hidden sm:inline ml-1.5">Submit</span>
-                            </button>
-                        </div>
-                        
                     </div>
                 
 
@@ -598,7 +704,7 @@
                     </div>
 
                     <div id="examQuestionsContainer" class="flex flex-col gap-8"></div>
-                    <div id="rapidModeNavContainer" class="hidden mt-6 flex justify-between items-center"></div>
+                    
                 </div>
 
                 <!-- Enhanced Post-Exam Review & Matrix Filtering Screen -->
@@ -620,9 +726,6 @@
                         <button class="filter-btn px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-red-400/80 hover:text-red-400" data-filter="sure-wrong">Incorrect & Sure</button>
                         <button class="filter-btn px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-purple-400/80 hover:text-purple-400" data-filter="unsure-wrong">Incorrect & Not Sure</button>
                     </div>
-
-                    <div id="summaryReviewList" class="flex flex-col gap-6"></div>
-                </div>
 
                     <div id="summaryReviewList" class="flex flex-col gap-6"></div>
                 </div>
@@ -1496,6 +1599,15 @@ function changeExamSubject() {
     renderAvailableExams();
 }
 
+// Same question = same text and same set of choices, even after shuffling
+function reviewKey(q) {
+    const norm = s => String(s).replace(/^[A-D][\.\)]\s*/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    return [norm(q.question), ...(q.choices || []).map(norm).sort()].join('|');
+}
+function uniqueReviewItems(items) {
+    return [...new Map(items.map(q => [reviewKey(q), q])).values()];
+}
+
 async function renderAvailableExams() {
     const list = document.getElementById('availableExamsList');
     list.innerHTML = '<div class="text-white/40 text-sm py-4">Loading exams...</div>';
@@ -1517,7 +1629,7 @@ async function renderAvailableExams() {
         }
         list.innerHTML = html;
         const harvested = await getBySubjectDB('masterReview', activeExamSubject);
-        document.getElementById('masterReviewCounter').textContent = `${harvested.length} harvested items pending`;
+                document.getElementById('masterReviewCounter').textContent = `${uniqueReviewItems(harvested).length} harvested items pending`;
     } catch(e) { list.innerHTML = '<div class="text-red-400 text-sm py-4">Error loading exams.</div>'; }
 }
 
@@ -1582,7 +1694,7 @@ async function generateRetake() {
         const harvested = await getBySubjectDB('masterReview', activeExamSubject);
         if(harvested.length === 0) { alert(`0 harvested items for ${activeExamSubject}.`); return; }
         isRetakeMode = true; activeExamId = null; examFileName = `${activeExamSubject} - Smart Retake`;
-        examQuestions = randomizeExamQuestions(harvested.slice(0, 100));
+        examQuestions = randomizeExamQuestions(uniqueReviewItems(harvested).slice(0, 100));
         examUserAnswers = Array(examQuestions.length).fill('');
         examConfidence = Array(examQuestions.length).fill('—');
         examRapidRevealed = Array(examQuestions.length).fill(false);
@@ -1600,13 +1712,54 @@ function startExamUI(isRestored = false) {
     document.getElementById('examRepoView').classList.add('hidden');
     document.getElementById('examSummaryView').classList.add('hidden');
     document.getElementById('examActiveView').classList.remove('hidden');
-    document.getElementById('activeExamName').innerHTML = `<i class="${isRetakeMode ? 'fa-solid fa-bolt text-amber-500' : 'fa-solid fa-pen-nib text-blue-400'} mr-2 opacity-80"></i> ${examFileName} ${isRapidMode ? '<span class="ml-2 px-2 py-0.5 text-[0.65rem] rounded bg-cyan-500/20 text-cyan-300 uppercase font-mono">Rapid</span>' : ''}`;
+    document.body.classList.add('exam-live');
+    setFocusMode(localStorage.getItem('eceFocusMode') === 'true');
 
+    const badge = (cls, icon, text) => `<span class="shrink-0 px-2 py-0.5 rounded font-mono text-[0.65rem] uppercase ${cls}"><i class="fa-solid ${icon} mr-1"></i>${text}</span>`;
+    document.getElementById('activeExamName').innerHTML =
+        (isRetakeMode
+            ? badge('bg-amber-500/20 text-amber-300', 'fa-repeat', 'Smart Retake')
+            : badge('bg-blue-500/20 text-blue-300', 'fa-file-pen', 'Exam')) +
+        (isRapidMode ? badge('bg-cyan-500/20 text-cyan-300', 'fa-bolt', 'Rapid') : '') +
+        `<span class="truncate">${examFileName}</span>`;
+
+    resetExamInk();
     renderExamQuestionsView();
     updatePauseUI();
     startExamTimer();
     saveActiveExamState();
-    if (!isRestored) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!isRestored) {
+        document.getElementById('examMainArea').scrollTop = 0;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+// ─── FOCUS MODE ───
+function setFocusMode(on) {
+    document.body.classList.toggle('focus-mode', on);
+    document.getElementById('focusModeBtn').innerHTML =
+        `<i class="fa-solid ${on ? 'fa-compress' : 'fa-expand'}"></i>${on ? 'Show header & sidebar' : 'Focus mode'}`;
+}
+
+// ─── "MORE" MENU ───
+function toggleExamMenu() {
+    document.getElementById('examMenu').classList.toggle('hidden');
+}
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#examMenuBtn')) document.getElementById('examMenu').classList.add('hidden');
+});
+
+function toggleFocusMode() {
+    const on = !document.body.classList.contains('focus-mode');
+    localStorage.setItem('eceFocusMode', on);
+    setFocusMode(on);
+}
+
+// Called whenever an exam ends, so the menu always comes back
+function leaveExamChrome() {
+    document.body.classList.remove('exam-live', 'focus-mode');
+    resetExamInk();
+    document.getElementById('examMainArea').scrollTop = 0;
 }
 
 function renderExamQuestionsView() {
@@ -1622,20 +1775,11 @@ function renderExamQuestionsView() {
         container.appendChild(card);
 
         const isRevealed = examRapidRevealed[index];
+                const isLast = index === examQuestions.length - 1;
         rapidNav.innerHTML = `
-            <button onclick="navigateRapidQuestion(-1)" ${index === 0 ? 'disabled' : ''} class="action-btn action-btn-primary ${index === 0 ? 'opacity-30 pointer-events-none' : ''}">
-                <i class="fa-solid fa-chevron-left"></i> Previous
-            </button>
-            <span class="font-mono text-xs text-white/50">Item ${index + 1} of ${examQuestions.length}</span>
-            ${index < examQuestions.length - 1 ? `
-                <button onclick="navigateRapidQuestion(1)" ${!isRevealed ? 'disabled' : ''} class="action-btn ${isRevealed ? 'bg-blue-600 text-white' : 'action-btn-primary opacity-30 pointer-events-none'}">
-                    Next Item <i class="fa-solid fa-chevron-right"></i>
-                </button>
-            ` : `
-                <button onclick="submitExam()" ${!isRevealed ? 'disabled' : ''} class="action-btn ${isRevealed ? 'bg-emerald-600 text-white' : 'action-btn-primary opacity-30 pointer-events-none'}">
-                    Finish Exam <i class="fa-solid fa-flag-checkered"></i>
-                </button>
-            `}
+            <button onclick="navigateRapidQuestion(-1)" class="bar-btn" ${index === 0 ? 'disabled' : ''} aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+            <span class="font-mono text-xs text-white/60 whitespace-nowrap">${index + 1} / ${examQuestions.length}</span>
+            <button onclick="${isLast ? 'submitExam()' : 'navigateRapidQuestion(1)'}" class="bar-btn ${isRevealed ? 'ready' : ''}" ${isRevealed ? '' : 'disabled'} aria-label="${isLast ? 'Finish' : 'Next'}"><i class="fa-solid ${isLast ? 'fa-flag-checkered' : 'fa-chevron-right'}"></i></button>
         `;
         typesetMath(container);
     } else {
@@ -1687,11 +1831,12 @@ function buildQuestionCardDOM(q, index) {
 
 function navigateRapidQuestion(delta) {
     const nextIdx = currentRapidIndex + delta;
-    if (nextIdx >= 0 && nextIdx < examQuestions.length) {
-        currentRapidIndex = nextIdx;
-        saveActiveExamState();
-        renderExamQuestionsView();
-    }
+    if (!isRapidMode || isExamPaused || nextIdx < 0 || nextIdx >= examQuestions.length) return;
+    currentRapidIndex = nextIdx;
+    resetExamInk();
+    saveActiveExamState();
+    renderExamQuestionsView();
+    document.getElementById('examMainArea').scrollTop = 0;
 }
 
 function selectChoice(qIndex, letter) {
@@ -1767,22 +1912,19 @@ function togglePauseExam() {
 }
 
 function updatePauseUI() {
-    const overlay = document.getElementById('examPauseOverlay');
-    const container = document.getElementById('examQuestionsContainer');
-    const rapidNav = document.getElementById('rapidModeNavContainer');
-    const pauseBtn = document.getElementById('pauseExamBtn');
+    const paused = isExamPaused;
+    const show = (id, visible) => document.getElementById(id).classList.toggle('hidden', !visible);
 
-    if (isExamPaused) {
-        overlay.classList.remove('hidden');
-        container.classList.add('hidden');
-        rapidNav.classList.add('hidden');
-        pauseBtn.innerHTML = `<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Resume</span>`;
-    } else {
-        overlay.classList.add('hidden');
-        container.classList.remove('hidden');
-        if (isRapidMode) rapidNav.classList.remove('hidden');
-        pauseBtn.innerHTML = `<i class="fa-solid fa-pause"></i> <span class="hidden sm:inline">Pause</span>`;
-    }
+    show('examPauseOverlay', paused);
+    show('examQuestionsContainer', !paused);
+    show('rapidModeNavContainer', !paused && isRapidMode);
+    show('examInkCanvas', !paused);   // otherwise the canvas can block the Resume button
+    show('examInkToolbar', !paused);
+
+    const pauseBtn = document.getElementById('pauseExamBtn');
+    pauseBtn.innerHTML = `<i class="fa-solid ${paused ? 'fa-play' : 'fa-pause'}"></i><span class="btn-label">${paused ? 'Resume' : 'Pause'}</span>`;
+    pauseBtn.setAttribute('data-tooltip', paused ? 'Resume Exam' : 'Pause Exam');
+    if (!paused) resizeExamInkCanvas();
 }
 
 function exitExamSession() {
@@ -1807,42 +1949,38 @@ async function submitExam(forceSubmit = false) {
     const elapsedSeconds = Math.max(0, totalAllocated - examRemainingSeconds);
     const finalTime = formatExamCountdown(elapsedSeconds);
 
-    examScore = 0;
-    const toHarvest = [];
-    const toGraduate = [];
-
-    examQuestions.forEach((q, i) => {
-        const selectedLetter = examUserAnswers[i] || '—';
-        const isCorrect = selectedLetter === q.answer;
-        const conf = examConfidence[i];
+        examScore = 0;
+    const results = examQuestions.map((q, i) => {
+        const isCorrect = examUserAnswers[i] === q.answer;
         if (isCorrect) examScore++;
-
-        if (!isCorrect || conf === 'Not Sure') {
-            if (!isRetakeMode) {
-                toHarvest.push({
-                    id: `mr_${Date.now()}_${Math.random().toString(36).substr(2,6)}`,
-                    subject: activeExamSubject,
-                    question: q.question,
-                    choices: q.choices,
-                    answer: q.answer,
-                    explanation: q.explanation,
-                    topic: q.topic,
-                    number: q.number
-                });
-            }
-        } else if (isRetakeMode && isCorrect && conf === 'Sure' && q.id) {
-            toGraduate.push(q.id);
-        }
+        return { q, mastered: isCorrect && examConfidence[i] === 'Sure' };
     });
 
     try {
-        if (!isRetakeMode) {
-            for (let item of toHarvest) await putDB('masterReview', item);
-        } else {
-            for (let mrId of toGraduate) await deleteDB('masterReview', mrId);
-        }
-    } catch(e) {}
+        // question key -> ids of every stored copy of it
+        const saved = new Map();
+        (await getBySubjectDB('masterReview', activeExamSubject)).forEach(item => {
+            const key = reviewKey(item);
+            saved.set(key, [...(saved.get(key) || []), item.id]);
+        });
 
+        for (const { q, mastered } of results) {
+            const key = reviewKey(q);
+            if (!mastered && !saved.has(key)) {
+                // Wrong or Not Sure: keep it for later retakes (stored once only)
+                const id = `mr_${Date.now()}_${Math.random().toString(36).substr(2,6)}`;
+                await putDB('masterReview', {
+                    id, subject: activeExamSubject, question: q.question, choices: q.choices,
+                    answer: q.answer, explanation: q.explanation, topic: q.topic, number: q.number
+                });
+                saved.set(key, [id]);
+            } else if (mastered && isRetakeMode) {
+                // Correct + Sure in a retake: graduate it, including old duplicates
+                for (const id of saved.get(key) || []) await deleteDB('masterReview', id);
+                saved.delete(key);
+            }
+        }
+    } catch(e) { console.error('Could not update review items', e); }
     clearActiveExamState();
     saveExamHistory({ fileName: examFileName, subject: activeExamSubject, score: examScore, total: examQuestions.length, timeTaken: finalTime, date: new Date().toISOString() });
     renderExamHistoryList();
@@ -1852,6 +1990,7 @@ async function submitExam(forceSubmit = false) {
 
 // Enhanced Post-Exam Review Screen & Matrix Filtering (Spec #12)
 function renderExamSummary() {
+    leaveExamChrome();
     document.getElementById('examActiveView').classList.add('hidden');
     document.getElementById('examHeaderTop').classList.remove('hidden');
     document.getElementById('examSummaryView').classList.remove('hidden');
@@ -1932,6 +2071,7 @@ function renderExamSummary() {
 }
 
 function closeExamSummary() {
+    leaveExamChrome();
     document.getElementById('examSummaryView').classList.add('hidden');
     document.getElementById('examActiveView').classList.add('hidden');
     document.getElementById('examHeaderTop').classList.remove('hidden');
@@ -1940,6 +2080,328 @@ function closeExamSummary() {
     document.getElementById('examQuestionsContainer').innerHTML = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+// ─── DIRECT OVERLAY INK OVER EXAM CONTENT ──────────────────────────────────────
+let inkMode = 'off';          // 'off' | 'draw' | 'erase'
+let inkEraserType = 'stroke'; // 'stroke' | 'pixel'
+let inkColor = '#fbbf24';
+let inkPenSize = 3;
+let inkEraserSize = 16;
+let inkStrokes = [];          // what is on screen: { tool, color, size, points }
+let inkUndoStack = [];
+let inkRedoStack = [];
+let inkGesture = null;        // pointer drag in progress
+
+function getInkCanvas() {
+    return document.getElementById('examInkCanvas');
+}
+
+// The canvas covers the whole screen; strokes are stored relative to the exam
+// view, so they still scroll together with the questions.
+function resizeExamInkCanvas() {
+    const canvas = getInkCanvas();
+    if (!canvas || !canvas.clientWidth) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.round(canvas.clientWidth * dpr);
+    const h = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+    }
+    redrawExamInk();
+}
+
+function redrawExamInk() {
+    const canvas = getInkCanvas();
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const view = document.getElementById('examActiveView').getBoundingClientRect();
+    const screen = canvas.getBoundingClientRect();
+    ctx.setTransform(dpr, 0, 0, dpr, (view.left - screen.left) * dpr, (view.top - screen.top) * dpr);
+    inkStrokes.forEach(s => paintInkStroke(ctx, s));
+}
+
+function paintInkStroke(ctx, s) {
+    const [first, ...rest] = s.points;
+    ctx.globalCompositeOperation = s.tool === 'pixel' ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = ctx.fillStyle = s.color;
+    ctx.lineWidth = s.size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (!rest.length) {
+        ctx.arc(first.x, first.y, s.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+    }
+    ctx.moveTo(first.x, first.y);
+    rest.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+}
+
+function distToSegment(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len)) : 0;
+    return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+
+// True if the eraser at p touches a still-visible part of stroke number `index`
+function inkStrokeHit(index, p, radius) {
+    const s = inkStrokes[index];
+    const reach = radius + s.size / 2;
+    const erasers = inkStrokes.slice(index + 1).filter(e => e.tool === 'pixel');
+    const rubbedOut = q => erasers.some(e =>
+        e.points.some((a, i) => distToSegment(q, a, e.points[i + 1] || a) <= e.size / 2));
+
+    return s.points.some((a, i) => {
+        const b = s.points[i + 1] || a;
+        if (distToSegment(p, a, b) > reach) return false;
+        const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3) || 1;
+        for (let k = 0; k <= steps; k++) {
+            const q = { x: a.x + (b.x - a.x) * k / steps, y: a.y + (b.y - a.y) * k / steps };
+            if (Math.hypot(q.x - p.x, q.y - p.y) <= reach && !rubbedOut(q)) return true;
+        }
+        return false;
+    });
+}
+
+// Stroke eraser: check every few pixels along the drag so fast swipes don't skip
+function eraseInkStrokes(from, to) {
+    const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 4) || 1;
+    let changed = false;
+    for (let k = 0; k <= steps; k++) {
+        const p = { x: from.x + (to.x - from.x) * k / steps, y: from.y + (to.y - from.y) * k / steps };
+        for (let i = inkStrokes.length - 1; i >= 0; i--) {
+            if (inkStrokes[i].tool === 'pen' && inkStrokeHit(i, p, inkEraserSize / 2)) {
+                inkGesture.removed.push({ stroke: inkStrokes[i], index: i });
+                inkStrokes.splice(i, 1);
+                changed = true;
+            }
+        }
+    }
+    if (changed) redrawExamInk();
+}
+
+function getInkPoint(e) {
+    const rect = document.getElementById('examActiveView').getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function startInkStroke(e) {
+    if (inkMode === 'off' || !e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
+    getInkCanvas().setPointerCapture(e.pointerId);
+    const pt = getInkPoint(e);
+
+    if (inkMode === 'erase' && inkEraserType === 'stroke') {
+        inkGesture = { removed: [], last: pt };
+        eraseInkStrokes(pt, pt);
+        return;
+    }
+    if (inkMode === 'erase' && !inkStrokes.some(s => s.tool === 'pen')) return;
+
+    const stroke = inkMode === 'draw'
+        ? { tool: 'pen', color: inkColor, size: inkPenSize, points: [pt] }
+        : { tool: 'pixel', color: '#000', size: inkEraserSize, points: [pt] };
+    inkStrokes.push(stroke);
+    inkGesture = { stroke, last: pt };
+    paintInkStroke(getInkCanvas().getContext('2d'), stroke);
+}
+
+function moveInkStroke(e) {
+    if (!inkGesture) return;
+    const pt = getInkPoint(e);
+    if (inkGesture.stroke) {
+        inkGesture.stroke.points.push(pt);
+        paintInkStroke(getInkCanvas().getContext('2d'), { ...inkGesture.stroke, points: [inkGesture.last, pt] });
+    } else {
+        eraseInkStrokes(inkGesture.last, pt);
+    }
+    inkGesture.last = pt;
+}
+
+function endInkStroke() {
+    if (!inkGesture) return;
+    const { stroke, removed } = inkGesture;
+    inkGesture = null;
+    if (stroke) commitInkAction({ type: 'add', stroke });
+    else if (removed.length) commitInkAction({ type: 'remove', removed });
+}
+
+// ─── INK HISTORY (UNDO / REDO) ───
+function commitInkAction(action) {
+    inkUndoStack.push(action);
+    inkRedoStack = [];
+    updateInkHistoryButtons();
+}
+
+function undoExamInk() {
+    endInkStroke();
+    const action = inkUndoStack.pop();
+    if (!action) return;
+    if (action.type === 'add') inkStrokes.pop();
+    else if (action.type === 'remove') [...action.removed].reverse().forEach(r => inkStrokes.splice(r.index, 0, r.stroke));
+    else inkStrokes = [...action.strokes];
+    inkRedoStack.push(action);
+    redrawExamInk();
+    updateInkHistoryButtons();
+}
+
+function redoExamInk() {
+    endInkStroke();
+    const action = inkRedoStack.pop();
+    if (!action) return;
+    if (action.type === 'add') inkStrokes.push(action.stroke);
+    else if (action.type === 'remove') action.removed.forEach(r => inkStrokes.splice(r.index, 1));
+    else inkStrokes = [];
+    inkUndoStack.push(action);
+    redrawExamInk();
+    updateInkHistoryButtons();
+}
+
+// Clear button: can be undone
+function clearExamInk() {
+    endInkStroke();
+    if (!inkStrokes.length) return;
+    commitInkAction({ type: 'clear', strokes: inkStrokes });
+    inkStrokes = [];
+    redrawExamInk();
+}
+
+// New question / new exam: wipes the ink AND its history
+function resetExamInk() {
+    inkStrokes = [];
+    inkUndoStack = [];
+    inkRedoStack = [];
+    inkGesture = null;
+    redrawExamInk();
+    updateInkHistoryButtons();
+}
+
+function updateInkHistoryButtons() {
+    document.getElementById('inkUndoBtn').disabled = !inkUndoStack.length;
+    document.getElementById('inkRedoBtn').disabled = !inkRedoStack.length;
+}
+
+// ─── INK TOOLBAR ───
+function setInkMode(mode) {
+    endInkStroke();
+    closeInkFlyouts();
+    inkMode = mode;
+    const canvas = getInkCanvas();
+    canvas.classList.remove('ink-active', 'ink-draw', 'ink-erase');
+    if (mode !== 'off') canvas.classList.add('ink-active', `ink-${mode}`);
+
+    document.getElementById('inkDrawBtn').classList.toggle('active', mode === 'draw');
+    document.getElementById('inkEraseBtn').classList.toggle('active', mode === 'erase');
+    document.getElementById('inkPassBtn').classList.toggle('active', mode === 'off');
+    document.getElementById('inkColorDot').style.background = inkColor;
+
+    const types = document.getElementById('inkEraserTypes');
+    types.classList.toggle('hidden', mode !== 'erase');
+    types.classList.toggle('flex', mode === 'erase');
+
+    // The slider shows the size of whichever tool is active
+    const size = mode === 'erase' ? inkEraserSize : inkPenSize;
+    document.getElementById('inkSizeInput').value = size;
+    document.getElementById('inkSizeValue').textContent = `${size}px`;
+    resizeExamInkCanvas();
+}
+
+// Color and thickness pop out to the left of the bar
+function toggleInkFlyout(id) {
+    const flyout = document.getElementById(id);
+    const opening = flyout.classList.contains('hidden');
+    closeInkFlyouts();
+    flyout.classList.toggle('hidden', !opening);
+}
+function closeInkFlyouts() {
+    document.querySelectorAll('.ink-flyout').forEach(f => f.classList.add('hidden'));
+}
+document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('#examInkToolbar')) closeInkFlyouts();
+});
+
+function setInkEraserType(type) {
+    inkEraserType = type;
+    document.querySelectorAll('[data-eraser]').forEach(b => b.classList.toggle('active', b.dataset.eraser === type));
+    setInkMode('erase');
+}
+
+function setInkColor(val) {
+    inkColor = val;
+    document.getElementById('inkColorInput').value = val;
+    document.querySelectorAll('[data-ink-color]').forEach(b => b.classList.toggle('active', b.dataset.inkColor === val));
+    setInkMode('draw');
+}
+
+function setInkSize(val) {
+    const size = Math.max(1, parseInt(val, 10) || 3);
+    if (inkMode === 'erase') inkEraserSize = size;
+    else inkPenSize = size;
+    document.getElementById('inkSizeValue').textContent = `${size}px`;
+}
+
+function initExamInk() {
+    const canvas = getInkCanvas();
+    const view = document.getElementById('examActiveView');
+    const area = document.getElementById('examMainArea');
+    if (!canvas || !view) return;
+
+    window.addEventListener('resize', resizeExamInkCanvas);
+    window.addEventListener('scroll', resizeExamInkCanvas, { passive: true });
+    area.addEventListener('scroll', resizeExamInkCanvas, { passive: true });
+    if (window.ResizeObserver) {
+        const observer = new ResizeObserver(resizeExamInkCanvas);
+        [canvas, view, area].forEach(el => observer.observe(el));
+    }
+
+    // A full-screen canvas swallows the mouse wheel, so pass it on to the exam
+    canvas.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) return;   // leave browser zoom alone
+        area.scrollTop += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    }, { passive: true });
+
+    canvas.addEventListener('pointerdown', startInkStroke);
+    canvas.addEventListener('pointermove', moveInkStroke);
+    canvas.addEventListener('pointerup', endInkStroke);
+    canvas.addEventListener('pointercancel', endInkStroke);
+    updateInkHistoryButtons();
+}
+
+initExamInk();
+
+// ─── KEYBOARD SHORTCUTS (only while an exam is on screen) ───
+document.addEventListener('keydown', (e) => {
+    const view = document.getElementById('examActiveView');
+    if (!view || view.offsetParent === null || isExamPaused) return;
+    if (e.key === 'Escape') {
+        setInkMode('off');   // also closes the color / thickness pop-outs
+        return;
+    }
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (key === 'z' || key === 'y')) {
+        e.preventDefault();
+        if (key === 'y' || e.shiftKey) redoExamInk();
+        else undoExamInk();
+        return;
+    }
+
+    if (!isRapidMode || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.target.matches('input:not([type="radio"]), textarea, select')) return;
+
+    if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navigateRapidQuestion(-1);
+    } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        // Same rule as the Next button: the current item must be answered first
+        if (examRapidRevealed[currentRapidIndex]) navigateRapidQuestion(1);
+    }
+});
 
 document.addEventListener('DOMContentLoaded', async () => {
     try { await initIndexedDB(); } catch(e) { console.error("DB init failed", e); }
