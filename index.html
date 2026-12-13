@@ -418,6 +418,9 @@
         .auth-submit:disabled { opacity: 0.6; cursor: wait; }
         #loginError { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 0.82rem; line-height: 1.45; color: #fecaca; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.3); }
         #loginError:empty { display: none; }
+        .auth-link { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--blue-soft); font-size: 0.82rem; cursor: pointer; }
+.auth-link:disabled { opacity: 0.5; cursor: default; }
+#resetNote { margin: 12px 0 0; text-align: center; font-size: 0.82rem; line-height: 1.45; color: var(--text-secondary); }
         .auth-note { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--border-highlight); text-align: center; font-size: 0.75rem; color: var(--text-muted); }
 
         /* ─── ACCOUNT / SYNC ─── */
@@ -496,6 +499,8 @@
         <button type="button" id="togglePassword" class="auth-eye" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button>
       </div>
       <button type="submit" id="loginBtn" class="auth-submit">Sign In</button>
+      <button type="button" id="forgotBtn" class="auth-link">Forgot password?</button>
+<p id="resetNote" role="status"></p>
       <p id="loginError" role="alert"></p>
     </form>
     <p class="auth-note">Accounts are issued by your administrator.</p>
@@ -2843,6 +2848,7 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
     getAuth,
     onAuthStateChanged,
     signInWithEmailAndPassword,
+    sendPasswordResetEmail,
     signOut
   } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
   import {
@@ -2897,6 +2903,25 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
       busy(false);
     }
   });
+
+  $("forgotBtn").addEventListener("click", async () => {
+  const email = $("loginEmail").value.trim();
+  const note = $("resetNote");
+  $("loginError").textContent = "";
+  if (!email || !$("loginEmail").checkValidity()) {
+    note.textContent = "Type your email above first, then tap Forgot password.";
+    return;
+  }
+  $("forgotBtn").disabled = true;
+  try {
+    await sendPasswordResetEmail(auth, email);
+    note.textContent = "If that email has an account, a reset link is on its way. Check your spam folder too.";
+  } catch (err) {
+    note.textContent = MESSAGES[err.code] || "Couldn't send the email. Please try again.";
+  }
+  setTimeout(() => { $("forgotBtn").disabled = false; }, 30000);
+});
+$("loginForm").addEventListener("submit", () => { $("resetNote").textContent = ""; });
 
   $("togglePassword").addEventListener("click", () => {
     const input = $("loginPassword");
