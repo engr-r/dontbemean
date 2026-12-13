@@ -312,10 +312,10 @@
 
         /* ─── FOCUS MODE ─── */
         body.exam-live main { min-height: 0; }
-        body.focus-mode > header,
+        body.focus-mode #appShell > header,
         body.focus-mode #mobileSidebar,
         body.focus-mode #sidebarOverlay { display: none !important; }
-        body.focus-mode > div.max-w-7xl { max-width: 100%; padding: 0; }
+        body.focus-mode #appShell > div.max-w-7xl { max-width: 100%; padding: 0; }
         body.focus-mode main { height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
 
         .badge-sure-correct { background: rgba(16,185,129,0.15); color: #34d399; }
@@ -389,10 +389,128 @@
             display: inline-block !important;
             margin: 0 !important;
         }
+
+        /* ─── SIGN-IN ─── */
+        #authGate, #bootSplash { position: fixed; inset: 0; z-index: 200; display: flex; padding: 20px; overflow-y: auto;
+            background: radial-gradient(ellipse at 50% 0%, rgba(59,126,248,0.18), transparent 60%),
+                        radial-gradient(ellipse at 80% 100%, rgba(6,214,255,0.08), transparent 55%), var(--bg-deep); }
+        #authGate[hidden], #bootSplash[hidden] { display: none; }
+        #bootSplash { flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+        #bootSplash i { font-size: 2rem; color: var(--accent-cyan); }
+        .auth-card { width: 100%; max-width: 390px; margin: auto; padding: 36px 30px 28px; border-radius: 20px;
+            background: var(--bg-glass); border: 1px solid var(--border-highlight); box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06); }
+        .auth-logo { width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: var(--accent-cyan); background: rgba(6,214,255,0.08); border: 1px solid rgba(6,214,255,0.25); box-shadow: 0 0 40px rgba(6,214,255,0.15); }
+        .auth-card h1 { margin: 0; text-align: center; font-size: 1.6rem; font-weight: 700; color: var(--text-primary); }
+        .auth-sub { margin: 4px 0 28px; text-align: center; font-size: 0.85rem; color: var(--text-muted); }
+        .auth-label { display: block; margin-bottom: 7px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-soft); }
+        .auth-field { position: relative; margin-bottom: 18px; }
+        .auth-field > i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+        .auth-field input { width: 100%; padding: 13px 44px; border-radius: 12px; font-size: 16px; color: var(--text-primary); outline: none;
+            background: var(--bg-input); border: 1px solid var(--border-highlight); transition: border-color .2s, box-shadow .2s; }
+        .auth-field input:focus { border-color: var(--blue-glow); box-shadow: 0 0 0 3px rgba(59,126,248,0.22); }
+        .auth-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; }
+        .auth-eye:hover, .auth-eye:focus-visible { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+        .auth-field input::-ms-reveal { display: none; }
+        .auth-submit { width: 100%; margin-top: 6px; padding: 14px; border-radius: 12px; border: 1px solid rgba(96,165,250,0.5); cursor: pointer;
+            font-weight: 700; font-size: 0.95rem; color: #fff; background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 10px 26px rgba(37,99,235,0.3); }
+        .auth-submit:hover { filter: brightness(1.1); }
+        .auth-submit:disabled { opacity: 0.6; cursor: wait; }
+        #loginError { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 0.82rem; line-height: 1.45; color: #fecaca; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.3); }
+        #loginError:empty { display: none; }
+        .auth-note { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--border-highlight); text-align: center; font-size: 0.75rem; color: var(--text-muted); }
+
+        /* ─── ACCOUNT / SYNC ─── */
+        .sync-chip { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+        .sync-chip[data-state="synced"] i { color: var(--accent-emerald); }
+        .sync-chip[data-state="saving"] i, .sync-chip[data-state="offline"] i { color: var(--accent-amber); }
+        .sync-chip[data-state="error"] i { color: var(--accent-red); }
+        .account-email { margin-left: 10px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--text-secondary); }
+        @media (max-width: 767px) { .account-email, .sync-chip span { display: none; } }
+
+        /* ─── TOASTS ─── */
+        #toastContainer { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 210; display: flex; flex-direction: column; gap: 8px; width: min(440px, calc(100vw - 32px)); pointer-events: none; }
+        .toast { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; white-space: pre-line;
+            color: var(--text-primary); background: #0b1426; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 12px 30px rgba(0,0,0,0.6); pointer-events: auto; transition: opacity .4s; }
+        .toast span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .toast button { border: 0; background: transparent; color: var(--accent-amber); font-weight: 700; cursor: pointer; }
+        .toast.fade-out { opacity: 0; }
+
+        /* ─── SMART RETAKE BANK ─── */
+        .bank-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .bank-head h3 { margin: 0 auto 0 0; }
+        .bank-tool { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 10px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+            color: var(--text-primary); background: rgba(255,255,255,0.05); border: 1px solid var(--border-highlight); }
+        .bank-tool:hover { background: rgba(251,191,36,0.14); color: var(--accent-amber); }
+        .bank-hint { margin: 0 0 10px; font-size: 0.75rem; color: var(--text-muted); }
+        #retakeSearch { width: 100%; margin-bottom: 8px; padding: 9px 12px; border-radius: 10px; font-size: 0.85rem; color: var(--text-primary); background: var(--bg-input); border: 1px solid var(--border-highlight); outline: none; }
+        #retakeSearch:focus { border-color: var(--blue-glow); }
+        #retakeList { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
+        .bank-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 14px; border-radius: 12px; font-size: 0.86rem; color: var(--text-secondary); background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); }
+        .bank-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .bank-empty { padding: 22px; text-align: center; font-size: 0.82rem; color: var(--text-muted); border: 1px dashed var(--border-highlight); border-radius: 12px; }
+        .x-btn { flex-shrink: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
+        .x-btn:hover, .x-btn:focus-visible { background: rgba(248,113,113,0.18); color: var(--accent-red); }
+        .bank-btn { margin-top: 12px; padding: 7px 12px; border-radius: 9px; font-size: 0.78rem; font-weight: 600; cursor: pointer; background: transparent; border: 1px solid var(--border-highlight); color: var(--text-secondary); }
+        .bank-btn.in-bank:hover { color: var(--accent-red); border-color: rgba(248,113,113,0.4); }
+
+        /* ─── EXAM TEXT SIZE ─── */
+        #examMode { --exam-scale: 1.15; }
+        #examMode .q-text { font-size: calc(1rem * var(--exam-scale)); }
+        #examMode .exam-choice { font-size: calc(0.95rem * var(--exam-scale)); }
+        #examMode .conf-btn { font-size: calc(0.85rem * var(--exam-scale)); }
+        #examMode .exam-explanation { font-size: calc(0.9rem * var(--exam-scale)); }
+        #examMode .sum-choice, #examMode .sum-exp { font-size: calc(0.875rem * var(--exam-scale)); }
+        .font-row { cursor: default; }
+        .font-row span:first-of-type { margin-right: auto; }
+        #fontScaleLabel { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; min-width: 34px; text-align: center; }
+        .font-btn { min-width: 30px; height: 26px; border-radius: 7px; border: 1px solid var(--border-highlight); background: rgba(255,255,255,0.05); color: var(--text-primary); font-weight: 700; cursor: pointer; }
+        .font-btn:disabled { opacity: 0.3; cursor: default; }
+
+        /* ─── HIDEABLE INK TOOLBAR ─── */
+        #examInkToolbar.collapsed > :not(#inkToggleBtn) { display: none !important; }
     </style>
 </head>
 <body class="overflow-x-hidden">
 
+<div id="bootSplash">
+  <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+  <div id="bootMessage">Loading ECE Tracker…</div>
+</div>
+
+<div id="authGate" hidden>
+  <main class="auth-card">
+    <div class="auth-logo" aria-hidden="true"><i class="fa-solid fa-microchip"></i></div>
+    <h1>ECE Tracker</h1>
+    <p class="auth-sub">Board exam review — sign in to continue</p>
+    <form id="loginForm">
+      <label class="auth-label" for="loginEmail">Email</label>
+      <div class="auth-field">
+        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+        <input id="loginEmail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+      </div>
+      <label class="auth-label" for="loginPassword">Password</label>
+      <div class="auth-field">
+        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+        <input id="loginPassword" type="password" autocomplete="current-password" required />
+        <button type="button" id="togglePassword" class="auth-eye" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button>
+      </div>
+      <button type="submit" id="loginBtn" class="auth-submit">Sign In</button>
+      <p id="loginError" role="alert"></p>
+    </form>
+    <p class="auth-note">Accounts are issued by your administrator.</p>
+  </main>
+</div>
+<script>
+  // If the Firebase scripts never load, say so instead of spinning forever
+  setTimeout(() => {
+    const splash = document.getElementById('bootSplash');
+    if (!window.authReady && splash) document.getElementById('bootMessage').textContent = "Couldn't reach the sign-in service. Check your connection, then reload.";
+  }, 12000);
+</script>
+
+<!-- Main App Wrapper (hidden until authenticated) -->
+<div id="appShell" style="display:none;">
 <header class="sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
@@ -417,6 +535,10 @@
                 <button onclick="openImportModal()" class="header-icon-btn hover:text-blue-400" data-tooltip="Import Backup Save File" title="Import Save File">
                                         <i class="fa-solid fa-file-arrow-up"></i>
                 </button>
+                <div style="width: 1px; height: 16px; background: var(--border-subtle); margin: 0 8px;"></div>
+                <span id="syncStatus" class="sync-chip" role="status" aria-live="polite"><i class="fa-solid fa-cloud"></i><span></span></span>
+                <span id="currentUserEmail" class="account-email"></span>
+                <button id="signOutBtn" type="button" class="header-icon-btn" data-tooltip="Sign out" aria-label="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
             </div>
         </div>
     </div>
@@ -568,7 +690,7 @@
                 <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
                     <div>
                         <h2 style="font-size:1.75rem;font-weight:600;color:var(--text-primary);margin-bottom:4px;">Exam Simulator</h2>
-                        <p style="font-size:0.85rem;color:var(--text-muted);" id="examSubtext">Upload .txt/.xlsx/.csv files or generate targeted retakes.</p>
+                        <p style="font-size:0.85rem;color:var(--text-muted);" id="examSubtext">Select many .txt/.xlsx/.csv files at once. A subject in the file name (MATH, ELEX, GEAS, EST) is filed there; others go to the selected subject.</p>
                     </div>
                     
                     <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto bg-black/20 px-4 py-2.5 rounded-xl border border-white/5">
@@ -596,8 +718,8 @@
                         <div class="w-px h-5 bg-white/10"></div>
 
                         <input type="file" id="examFileInput" accept=".txt,.xlsx,.xls,.csv" multiple class="hidden">
-                        <button onclick="document.getElementById('examFileInput').click()" class="icon-btn-raw hover:text-blue-400" data-tooltip="Upload Exam (.txt, .xlsx, .csv)" title="Upload Files">
-                            <i class="fa-solid fa-file-import"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Upload</span>
+                        <button onclick="document.getElementById('examFileInput').click()" class="icon-btn-raw hover:text-blue-400" data-tooltip="Batch import exams (.txt, .xlsx, .csv)" title="Upload Files">
+                            <i class="fa-solid fa-file-import"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Import</span>
                         </button>
                         <button onclick="generateRetake()" class="icon-btn-raw hover:text-amber-400" data-tooltip="Generate Weak-Point Retake" title="Generate Retake">
                                                        <i class="fa-solid fa-repeat"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Retake</span>
@@ -614,10 +736,24 @@
                     <div>
                         <div class="flex justify-between items-center mb-6">
                             <h3 class="text-sm font-bold tracking-widest text-white/50 uppercase"><i class="fa-regular fa-folder-open mr-2"></i> Available Exams (<span id="activeSubjectLabel">MATH</span>)</h3>
-                            <span class="text-xs text-white/30" id="masterReviewCounter">0 harvested items pending</span>
+                            <button type="button" class="text-xs text-amber-300/80 hover:text-amber-300" id="masterReviewCounter" onclick="showRetakePanel()">0 harvested items pending</button>
                         </div>
                         <div id="availableExamsList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
                     </div>
+
+                    <section id="retakeBank">
+                        <div class="bank-head">
+                            <h3 class="text-sm font-bold tracking-widest text-white/50 uppercase"><i class="fa-solid fa-repeat mr-2"></i> Smart Retake (<span id="retakeCount">0</span>)</h3>
+                            <input type="file" id="retakeFileInput" accept=".txt,.xlsx,.xls,.csv" multiple class="hidden">
+                            <button type="button" class="bank-tool" onclick="document.getElementById('retakeFileInput').click()"><i class="fa-solid fa-file-circle-plus"></i> Import items</button>
+                            <button type="button" class="bank-tool" id="retakeToggle" onclick="toggleRetakePanel()" aria-expanded="false" aria-controls="retakePanel"><i class="fa-solid fa-list"></i> <span>Show items</span></button>
+                        </div>
+                        <div id="retakePanel" class="hidden">
+                            <p class="bank-hint">Press × to remove an item. A retake uses up to 100 items, oldest first.</p>
+                            <input type="search" id="retakeSearch" placeholder="Search these items" oninput="retakeLimit = 50; renderRetakeBank()" aria-label="Search Smart Retake items">
+                            <div id="retakeList"></div>
+                        </div>
+                    </section>
 
                     <div>
                         <h3 class="text-sm font-bold tracking-widest text-white/50 uppercase mb-6"><i class="fa-solid fa-clock-rotate-left mr-2"></i> Past Results</h3>
@@ -668,6 +804,7 @@
                         <button type="button" id="inkUndoBtn" onclick="undoExamInk()" class="ink-btn" data-tooltip="Undo (Ctrl+Z)" aria-label="Undo"><i class="fa-solid fa-rotate-left"></i></button>
                         <button type="button" id="inkRedoBtn" onclick="redoExamInk()" class="ink-btn" data-tooltip="Redo (Ctrl+Y)" aria-label="Redo"><i class="fa-solid fa-rotate-right"></i></button>
                         <button type="button" onclick="clearExamInk()" class="ink-btn danger" data-tooltip="Clear all" aria-label="Clear all"><i class="fa-solid fa-trash-can"></i></button>
+                        <button type="button" id="inkToggleBtn" onclick="toggleInkToolbar()" class="ink-btn" data-tooltip="Hide tools" aria-label="Hide drawing tools" aria-expanded="true"><i class="fa-solid fa-chevron-down"></i></button>
                     </div>
 
                                         <div class="exam-bar sticky top-0 z-40 bg-[#030814]/95 backdrop-blur-md border-b border-white/10 rounded-b-2xl shadow-xl px-3 py-2 mb-4 w-full box-border">
@@ -682,6 +819,12 @@
                                 <button id="examMenuBtn" onclick="toggleExamMenu()" class="bar-btn" aria-label="More options"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                                 <div id="examMenu" class="exam-menu hidden">
                                     <div id="activeExamName" class="flex items-center gap-2 min-w-0 px-2 py-2 mb-1 border-b border-white/10 text-xs text-blue-300"></div>
+                                    <div class="menu-item font-row" data-keep-menu>
+                                        <i class="fa-solid fa-text-height"></i><span>Text size</span>
+                                        <button type="button" class="font-btn" id="fontDownBtn" onclick="stepExamFont(-1)" aria-label="Smaller text">A−</button>
+                                        <span id="fontScaleLabel">115%</span>
+                                        <button type="button" class="font-btn" id="fontUpBtn" onclick="stepExamFont(1)" aria-label="Larger text">A+</button>
+                                    </div>
                                     <button id="focusModeBtn" onclick="toggleFocusMode()" class="menu-item"><i class="fa-solid fa-expand"></i>Focus mode</button>
                                     <button onclick="exportActiveExam()" class="menu-item"><i class="fa-solid fa-file-export"></i>Export</button>
                                     <button onclick="exitExamSession()" class="menu-item" style="color:var(--accent-red);"><i class="fa-solid fa-right-from-bracket"></i>Exit exam</button>
@@ -697,7 +840,7 @@
                     <div id="examPauseOverlay" class="hidden my-12 p-10 rounded-2xl border border-amber-500/30 bg-[#070d19]/95 text-center flex flex-col items-center justify-center gap-4 shadow-2xl">
                         <i class="fa-solid fa-circle-pause text-5xl text-amber-400 mb-2"></i>
                         <h3 class="text-2xl font-bold text-white">Exam Session Paused</h3>
-                        <p class="text-sm text-white/60 max-w-md">Your countdown timer is frozen and your progress is safely cached in local storage.</p>
+                        <p class="text-sm text-white/60 max-w-md">Your countdown timer is frozen and your progress is saved on this device.</p>
                         <button onclick="togglePauseExam()" class="mt-2 px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm hover:bg-amber-400 transition-all">
                             <i class="fa-solid fa-play mr-2"></i> Resume Exam
                         </button>
@@ -790,6 +933,16 @@
 </div>
 
 <script>
+// ─── PER-ACCOUNT LOCAL SETTINGS ─────────────────────────────────
+// Everything kept in the browser is prefixed with the signed-in user's id,
+// so two accounts on one device never see each other's progress.
+let userPrefix = '';
+const userStore = {
+    getItem: k => localStorage.getItem(userPrefix + k),
+    setItem: (k, v) => localStorage.setItem(userPrefix + k, v),
+    removeItem: k => localStorage.removeItem(userPrefix + k)
+};
+
     // ─── HOVER NOTES TOOLTIP LOGIC ────────────────────────────────────────────────
 let notesAbortController = null;
 
@@ -810,53 +963,221 @@ function showToast(message) {
 }
 
 
-// ─── INDEXEDDB SETUP ─────────────────────────────────────────────
-const DB_NAME = "ECEExamDB"; const DB_VERSION = 1; let examDB;
-function initIndexedDB() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, DB_VERSION);
-        request.onupgradeneeded = (e) => {
-            let database = e.target.result;
-            if (!database.objectStoreNames.contains('examFiles')) {
-                const store = database.createObjectStore('examFiles', { keyPath: 'id' });
-                store.createIndex('subject', 'subject', { unique: false });
-            }
-            if (!database.objectStoreNames.contains('masterReview')) {
-                const mrStore = database.createObjectStore('masterReview', { keyPath: 'id' });
-                mrStore.createIndex('subject', 'subject', { unique: false });
-            }
+// ─── CLOUD DATA (kept live by the Firestore listeners below) ─────
+let cloudExams = [];      // { id, subject, fileName, questions, uploadedAt, partIds }
+let cloudRetake = [];     // { id, subject, question, choices, answer, explanation, createdAt }
+let examsLoaded = false;
+let retakeLoaded = false;
+
+window.onCloudExams = list => {
+    cloudExams = list; examsLoaded = true;
+    renderAvailableExams();
+};
+window.onCloudRetake = list => {
+    cloudRetake = list; retakeLoaded = true;
+    renderRetakeBank();
+    refreshBankButtons();
+};
+
+function showToast(message, action) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    const text = document.createElement('span');
+    text.textContent = message;
+    toast.appendChild(text);
+    const close = () => { toast.classList.add('fade-out'); setTimeout(() => toast.remove(), 400); };
+    if (action) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.textContent = action.label;
+        btn.onclick = () => { action.run(); close(); };
+        toast.appendChild(btn);
+    }
+    container.appendChild(toast);
+    setTimeout(close, action ? 7000 : 5000);
+}
+
+const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Small stable hash, so the same question gets the same id on every device
+function hashText(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 2654435761);
+        h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+// ─── SMART RETAKE BANK ───
+const retakeFor = subject => cloudRetake
+    .filter(i => i.subject === subject)
+    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+function makeRetakeItem(q, subject, createdAt) {
+    return {
+        id: `mr_${hashText(subject + '|' + reviewKey(q))}`, subject,
+        question: q.question, choices: q.choices, answer: q.answer,
+        explanation: q.explanation || '', topic: q.topic || '', number: q.number ?? '',
+        createdAt: createdAt || Date.now()
+    };
+}
+
+// Adds only questions that aren't in the bank yet; returns the items added
+function addToRetake(questions, subject) {
+    const have = new Set(retakeFor(subject).map(reviewKey));
+    const now = Date.now();
+    const items = [];
+    questions.forEach(q => {
+        const key = reviewKey(q);
+        if (have.has(key)) return;
+        have.add(key);
+        items.push(makeRetakeItem(q, subject, q.createdAt || now + items.length));
+    });
+    if (items.length) window.cloudSync.saveRetakeItems(items);
+    return items;
+}
+
+// Removes every stored copy of a question; returns what was removed (for Undo)
+function removeFromRetake(q, subject) {
+    const key = reviewKey(q);
+    const gone = retakeFor(subject).filter(i => reviewKey(i) === key);
+    if (gone.length) window.cloudSync.removeRetakeItems(gone.map(i => i.id));
+    return gone;
+}
+
+const isInRetake = (q, subject) => { const key = reviewKey(q); return retakeFor(subject).some(i => reviewKey(i) === key); };
+
+let retakeLimit = 50;
+
+function toggleRetakePanel(open) {
+    const panel = document.getElementById('retakePanel');
+    const show = open ?? panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !show);
+    const btn = document.getElementById('retakeToggle');
+    btn.setAttribute('aria-expanded', show);
+    btn.querySelector('span').textContent = show ? 'Hide items' : 'Show items';
+    if (show) renderRetakeBank();
+}
+function showRetakePanel() {
+    toggleRetakePanel(true);
+    document.getElementById('retakeBank').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderRetakeBank() {
+    const items = uniqueReviewItems(retakeFor(activeExamSubject));
+    document.getElementById('retakeCount').textContent = items.length;
+    document.getElementById('masterReviewCounter').textContent =
+        retakeLoaded ? `${items.length} harvested items pending` : 'Loading Smart Retake…';
+
+    if (document.getElementById('retakePanel').classList.contains('hidden')) return;
+    const list = document.getElementById('retakeList');
+    const needle = document.getElementById('retakeSearch').value.trim().toLowerCase();
+    const found = needle ? items.filter(i => i.question.toLowerCase().includes(needle)) : items;
+    list.innerHTML = '';
+    if (!found.length) {
+        list.innerHTML = `<div class="bank-empty">${needle ? 'No items match that search.' : `Nothing in Smart Retake for ${activeExamSubject} yet. Missed questions land here, or import items directly.`}</div>`;
+        return;
+    }
+    found.slice(0, retakeLimit).forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'bank-row';
+        row.innerHTML = `<div>${item.question}</div><button type="button" class="x-btn" title="Remove from Smart Retake" aria-label="Remove from Smart Retake"><i class="fa-solid fa-xmark"></i></button>`;
+        row.querySelector('button').onclick = () => {
+            const gone = removeFromRetake(item, item.subject);
+            showToast('Removed from Smart Retake.', { label: 'Undo', run: () => window.cloudSync.saveRetakeItems(gone) });
         };
-        request.onsuccess = (e) => { examDB = e.target.result; resolve(examDB); };
-        request.onerror = (e) => reject(e.target.error);
+        list.appendChild(row);
+    });
+    if (found.length > retakeLimit) {
+        const more = document.createElement('button');
+        more.type = 'button'; more.className = 'bank-tool'; more.textContent = `Show more (${found.length - retakeLimit} left)`;
+        more.onclick = () => { retakeLimit += 50; renderRetakeBank(); };
+        list.appendChild(more);
+    }
+    typesetMath(list);
+}
+
+// Buttons under each question on the results screen
+function refreshBankButtons() {
+    document.querySelectorAll('[data-bank]').forEach(btn => {
+        const q = examQuestions[+btn.dataset.bank];
+        if (!q) return;
+        const saved = isInRetake(q, activeExamSubject);
+        btn.classList.toggle('in-bank', saved);
+        btn.innerHTML = saved
+            ? '<i class="fa-solid fa-xmark"></i> Remove from Smart Retake'
+            : '<i class="fa-solid fa-plus"></i> Add to Smart Retake';
     });
 }
-function putDB(storeName, data) {
-    return new Promise((resolve, reject) => {
-        const tx = examDB.transaction([storeName], 'readwrite');
-        const req = tx.objectStore(storeName).put(data);
-        req.onsuccess = () => resolve(); req.onerror = (e) => reject(e.target.error);
+function toggleBankItem(q) {
+    if (isInRetake(q, activeExamSubject)) removeFromRetake(q, activeExamSubject);
+    else addToRetake([q], activeExamSubject);
+}
+
+// The × on a question card during a Smart Retake session
+function removeRetakeFromExam(index) {
+    if (isExamPaused || !isRetakeMode) return;
+    if (!confirm('Remove this item from Smart Retake?')) return;
+    removeFromRetake(examQuestions[index], activeExamSubject);
+    [examQuestions, examUserAnswers, examConfidence, examRapidRevealed].forEach(a => a.splice(index, 1));
+
+    if (!examQuestions.length) {
+        clearInterval(examTimerInterval);
+        clearActiveExamState();
+        closeExamSummary();
+        showToast('Smart Retake is now empty.');
+        return;
+    }
+    currentRapidIndex = Math.min(currentRapidIndex, examQuestions.length - 1);
+    const area = document.getElementById('examMainArea');
+    const top = area.scrollTop;
+    resetExamInk();
+    renderExamQuestionsView();
+    area.scrollTop = top;
+    saveActiveExamState();
+}
+
+// ─── DATA SAVED BY THE OLD BROWSER-ONLY VERSION ───
+function readOldDB() {
+    return new Promise(resolve => {
+        const empty = { exams: [], retake: [] };
+        const request = indexedDB.open('ECEExamDB', 1);
+        request.onupgradeneeded = e => e.target.transaction.abort();   // nothing old here; don't create it
+        request.onerror = e => { e.preventDefault(); resolve(empty); };
+        request.onsuccess = () => {
+            const db = request.result;
+            const all = name => new Promise(done => {
+                if (!db.objectStoreNames.contains(name)) return done([]);
+                const req = db.transaction(name).objectStore(name).getAll();
+                req.onsuccess = () => done(req.result); req.onerror = () => done([]);
+            });
+            Promise.all([all('examFiles'), all('masterReview')]).then(([exams, retake]) => { db.close(); resolve({ exams, retake }); });
+        };
     });
 }
-function deleteDB(storeName, id) {
-    return new Promise((resolve, reject) => {
-        const tx = examDB.transaction([storeName], 'readwrite');
-        const req = tx.objectStore(storeName).delete(id);
-        req.onsuccess = () => resolve(); req.onerror = (e) => reject(e.target.error);
-    });
-}
-function getBySubjectDB(storeName, subject) {
-    return new Promise((resolve, reject) => {
-        const tx = examDB.transaction([storeName], 'readonly');
-        const req = tx.objectStore(storeName).index('subject').getAll(subject);
-        req.onsuccess = () => resolve(req.result); req.onerror = (e) => reject(e.target.error);
-    });
-}
-function getByIdDB(storeName, id) {
-    return new Promise((resolve, reject) => {
-        const tx = examDB.transaction([storeName], 'readonly');
-        const req = tx.objectStore(storeName).get(id);
-        req.onsuccess = () => resolve(req.result); req.onerror = (e) => reject(e.target.error);
-    });
+
+// the un-prefixed store: the dot-free lookup keeps it out of the per-account rewrite
+const deviceStore = window['localStorage'];
+async function offerOldData(uid) {
+    if (deviceStore.getItem('eceLegacyClaimed') || userStore.getItem('eceLegacyDeclined')) return;
+    const old = await readOldDB();
+    const keys = STORAGE_KEYS.concat(['eceRapidMode', 'eceFocusMode']);
+    const hasProgress = ['eceMasteryTracker', 'eceExamHistory'].some(k => deviceStore.getItem(k));
+    if (!old.exams.length && !old.retake.length && !hasProgress) return;
+
+    const ok = confirm(`This device has data from before sign-in was added:\n• ${old.exams.length} exam file(s)\n• ${old.retake.length} Smart Retake item(s)\n• saved progress and scores\n\nMove it into THIS account? Choose Cancel if it isn't yours.`);
+    if (!ok) { userStore.setItem('eceLegacyDeclined', '1'); return; }
+
+    keys.forEach(k => { const v = deviceStore.getItem(k); if (v !== null) userStore.setItem(k, v); });
+    old.exams.forEach(exam => window.cloudSync.saveExam(exam));
+    const items = old.retake.map((q, i) => makeRetakeItem(q, q.subject || 'MATH', i + 1));
+    if (items.length) window.cloudSync.saveRetakeItems(items);
+    deviceStore.setItem('eceLegacyClaimed', uid);
+    showToast('Old data moved into your account.');
 }
 
 function toggleSidebar() {
@@ -876,7 +1197,7 @@ const STORAGE_KEYS = ['eceTimerState', 'eceStudyInput', 'eceRestInput', 'eceTopi
 function openExportModal() { document.getElementById('exportModal').classList.remove('hidden'); }
 function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
 function exportDataToFile() {
-    let backup = {}; STORAGE_KEYS.forEach(k => { backup[k] = localStorage.getItem(k); });
+    let backup = {}; STORAGE_KEYS.forEach(k => { backup[k] = userStore.getItem(k); });
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "text/plain" });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `ECE-Tracker-Backup-${new Date().toISOString().split('T')[0]}.txt`;
@@ -892,7 +1213,7 @@ function processImportFile() {
     reader.onload = function(e) {
         try {
             const backup = JSON.parse(e.target.result); let count = 0;
-            STORAGE_KEYS.forEach(k => { if (backup[k] !== undefined) { backup[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, backup[k]); count++; } });
+            STORAGE_KEYS.forEach(k => { if (backup[k] !== undefined) { backup[k] === null ? userStore.removeItem(k) : userStore.setItem(k, backup[k]); count++; } });
             if (count > 0) { alert("Data restored!"); location.reload(); } else { alert("No valid data found."); }
         } catch (err) { alert("Invalid file format."); }
     };
@@ -977,13 +1298,13 @@ timerWorker.onmessage = function() {
 };
 
 function saveTimerState() {
-    localStorage.setItem('eceTimerState', JSON.stringify({ isRunning, isStudyPhase, timeRemaining, cycleCount, sessionStudySeconds, sessionStarted, lastSaved: Date.now() }));
+    userStore.setItem('eceTimerState', JSON.stringify({ isRunning, isStudyPhase, timeRemaining, cycleCount, sessionStudySeconds, sessionStarted, lastSaved: Date.now() }));
 }
 
 function loadTimerState() {
-    document.getElementById('inputStudy').value = localStorage.getItem('eceStudyInput') || 60;
-    document.getElementById('inputRest').value = localStorage.getItem('eceRestInput') || 20;
-    const saved = localStorage.getItem('eceTimerState');
+    document.getElementById('inputStudy').value = userStore.getItem('eceStudyInput') || 60;
+    document.getElementById('inputRest').value = userStore.getItem('eceRestInput') || 20;
+    const saved = userStore.getItem('eceTimerState');
     if (saved) {
         try {
             const state = JSON.parse(saved);
@@ -1019,7 +1340,7 @@ function updateDisplay() {
 function updateCustomTimes() {
     if (isRunning) return;
     let sm = Math.max(1, parseInt(document.getElementById('inputStudy').value) || 1); let rm = Math.max(1, parseInt(document.getElementById('inputRest').value) || 1);
-    localStorage.setItem('eceStudyInput', sm); localStorage.setItem('eceRestInput', rm);
+    userStore.setItem('eceStudyInput', sm); userStore.setItem('eceRestInput', rm);
     timeRemaining = isStudyPhase ? sm * 60 : rm * 60; updateDisplay(); saveTimerState();
 }
 
@@ -1068,8 +1389,8 @@ function startTimer() {
     }
     if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
         // Check our own storage lock first
-        if (!localStorage.getItem('eceNotifAsked')) {
-            localStorage.setItem('eceNotifAsked', 'true'); // Lock it immediately
+        if (!userStore.getItem('eceNotifAsked')) {
+            userStore.setItem('eceNotifAsked', 'true'); // Lock it immediately
             Notification.requestPermission();
         }
     }
@@ -1179,24 +1500,19 @@ const rawProgressData = [
     ["EST","6.0 Data Communications","Introduction to Data Communications"],["EST","6.0 Data Communications","Category of Data Communication"],["EST","6.0 Data Communications","Configurations and Network Topology"],["EST","6.0 Data Communications","Transmission Modes, Two-wire vs. Four-Wire Circuits"],["EST","6.0 Data Communications","Types of Synchronization"],["EST","6.0 Data Communications","Network Components (Terminal, multiplexer, concentrators, LCU, FEP, Serial Interface)"],["EST","6.0 Data Communications","Security, Cryptography"],["EST","6.0 Data Communications","Open System Interconnection"],["EST","6.0 Data Communications","System Network Architecture, TCP/IP Architecture"],["EST","6.0 Data Communications","Character-Oriented Protocols, Bit-Oriented Protocols"],["EST","6.0 Data Communications","LAN/MAN/WAN/GAN, ISDN/B-ISDN"]
 ];
 
-const defaultMasterySeed = {"topic_0":"Intermediate","topic_1":"Intermediate","topic_2":"Intermediate","topic_3":"Intermediate","topic_4":"Intermediate","topic_5":"Intermediate","topic_6":"Intermediate","topic_7":"Intermediate","topic_8":"Intermediate","topic_9":"Intermediate","topic_10":"Intermediate","topic_11":"Intermediate","topic_13":"Intermediate","topic_12":"Intermediate","topic_14":"Low Mastery","topic_15":"Low Mastery","topic_16":"Intermediate","topic_17":"Low Mastery","topic_24":"Intermediate","topic_29":"High Mastery","topic_26":"Intermediate","topic_118":"Intermediate","topic_119":"Low Mastery","topic_120":"Intermediate","topic_121":"Very Low","topic_122":"Intermediate","topic_123":"Intermediate","topic_124":"Intermediate","topic_125":"Intermediate","topic_126":"Low Mastery","topic_128":"Intermediate","topic_129":"Very Low","topic_131":"Low Mastery","topic_130":"Intermediate","topic_132":"Intermediate","topic_133":"Intermediate","topic_134":"Intermediate","topic_135":"Intermediate","topic_149":"Intermediate","topic_150":"Low Mastery","topic_162":"Very Low","topic_172":"Intermediate","topic_173":"Intermediate","topic_174":"Intermediate","topic_175":"Low Mastery","topic_176":"Intermediate","topic_177":"Low Mastery","topic_164":"Intermediate","topic_165":"Intermediate","topic_189":"Intermediate","topic_188":"Intermediate","topic_187":"Intermediate","topic_186":"Intermediate","topic_185":"Low Mastery","topic_184":"Low Mastery","topic_183":"Low Mastery","topic_182":"Low Mastery","topic_181":"Intermediate","topic_180":"Intermediate","topic_179":"Intermediate","topic_178":"Intermediate","topic_190":"Intermediate","topic_198":"Low Mastery","topic_199":"Low Mastery","topic_200":"Intermediate","topic_201":"Intermediate","topic_136":"Intermediate","topic_137":"Low Mastery","topic_138":"Low Mastery","topic_139":"Low Mastery","topic_140":"Low Mastery","topic_141":"Very Low","topic_142":"Very Low","topic_23":"Intermediate","topic_25":"Low Mastery","topic_27":"Intermediate","topic_28":"Low Mastery","topic_30":"Low Mastery","topic_31":"Intermediate","topic_51":"Intermediate","topic_50":"Intermediate","topic_52":"Intermediate","topic_73":"Low Mastery","topic_74":"Intermediate","topic_75":"Intermediate","topic_76":"Intermediate","topic_77":"Intermediate","topic_78":"Intermediate","topic_79":"Intermediate","topic_80":"Intermediate","topic_81":"Very Low","topic_82":"Very Low","topic_83":"Very Low","topic_84":"Very Low","topic_127":"Intermediate","topic_146":"Intermediate","topic_151":"Low Mastery","topic_154":"Low Mastery","topic_158":"Very Low","topic_147":"Intermediate","topic_155":"Very Low","topic_156":"Very Low","topic_161":"Very Low","topic_160":"Very Low","topic_163":"Very Low","topic_159":"Intermediate","topic_143":"Intermediate","topic_144":"Intermediate","topic_145":"Very Low","topic_152":"Low Mastery","topic_153":"Very Low","topic_157":"Very Low","topic_47":"Low Mastery","topic_48":"Low Mastery","topic_33":"Low Mastery","topic_35":"Low Mastery","topic_37":"Intermediate","topic_39":"Intermediate","topic_32":"Low Mastery","topic_34":"Low Mastery","topic_36":"Low Mastery","topic_18":"Low Mastery","topic_19":"Low Mastery","topic_20":"Low Mastery","topic_21":"Low Mastery","topic_22":"Low Mastery","topic_148":"Very Low"};
-
 function getProgressData() {
     try {
-        const saved = localStorage.getItem('eceTopicsTracker');
+        const saved = userStore.getItem('eceTopicsTracker');
         if (saved) {
             const parsed = JSON.parse(saved);
             if (parsed.length >= 200) return parsed;
         }
     } catch(e) {}
     const defaultData = rawProgressData.map((d,i) => ({ id:`topic_${i}`, subject:d[0], course:d[1], topic:d[2] }));
-    localStorage.setItem('eceTopicsTracker', JSON.stringify(defaultData));
-    if (!localStorage.getItem('eceMasteryTracker')) {
-        localStorage.setItem('eceMasteryTracker', JSON.stringify(defaultMasterySeed));
-    }
+    userStore.setItem('eceTopicsTracker', JSON.stringify(defaultData));
     return defaultData;
 }
-let progressData = getProgressData();
+let progressData = [];   // loaded per account in startApp()
 
 function openAddTopicModal() { document.getElementById('addTopicModal').classList.remove('hidden'); document.getElementById('newTopicCourse').value=''; document.getElementById('newTopicName').value=''; }
 function closeAddTopicModal() { document.getElementById('addTopicModal').classList.add('hidden'); }
@@ -1204,7 +1520,7 @@ function confirmAddTopic() {
     const subject = document.getElementById('newTopicSubject').value; const course = document.getElementById('newTopicCourse').value.trim(); const topic = document.getElementById('newTopicName').value.trim();
     if (!course || !topic) return;
     progressData.push({ id:'topic_custom_' + Date.now(), subject, course, topic });
-    localStorage.setItem('eceTopicsTracker', JSON.stringify(progressData)); renderProgress(); closeAddTopicModal();
+    userStore.setItem('eceTopicsTracker', JSON.stringify(progressData)); renderProgress(); closeAddTopicModal();
 }
 
 let currentSortOrder = 'none';
@@ -1228,14 +1544,14 @@ function toggleSmartSort() {
     renderProgress();
 }
 
-function getSavedMastery(id) { try { return (JSON.parse(localStorage.getItem('eceMasteryTracker') || '{}'))[id] || 'Unassessed'; } catch(e) { return 'Unassessed'; } }
+function getSavedMastery(id) { try { return (JSON.parse(userStore.getItem('eceMasteryTracker') || '{}'))[id] || 'Unassessed'; } catch(e) { return 'Unassessed'; } }
 function updateMastery(id, value, el) {
-    try { const saved = JSON.parse(localStorage.getItem('eceMasteryTracker') || '{}'); saved[id] = value; localStorage.setItem('eceMasteryTracker', JSON.stringify(saved)); } catch(e) {}
+    try { const saved = JSON.parse(userStore.getItem('eceMasteryTracker') || '{}'); saved[id] = value; userStore.setItem('eceMasteryTracker', JSON.stringify(saved)); } catch(e) {}
     applyMasteryColor(el, value);
     renderTOSDistributionBar();
     if (isSmartSortActive) renderProgress();
 }
-function resetMastery() { if(confirm('Reset all mastery levels?')) { localStorage.removeItem('eceMasteryTracker'); renderProgress(); } }
+function resetMastery() { if(confirm('Reset all mastery levels?')) { userStore.removeItem('eceMasteryTracker'); renderProgress(); } }
 
 function applyMasteryColor(el, value) {
     el.className = 'mastery-select';
@@ -1344,7 +1660,7 @@ function switchTab(id) {
     document.getElementById(id).classList.add('active');
     const navBtn = document.getElementById('btn-' + id);
     if (navBtn) navBtn.classList.add('active');
-    localStorage.setItem('eceActiveTab', id);
+    userStore.setItem('eceActiveTab', id);
     const sidebar = document.getElementById('mobileSidebar');
     if (sidebar && window.innerWidth < 768 && !sidebar.classList.contains('-translate-x-full')) toggleSidebar();
 }
@@ -1376,17 +1692,17 @@ function typesetMath(element) {
 
 function saveConfiguredDuration(mins) {
     const clean = Math.max(1, parseInt(mins) || 240);
-    localStorage.setItem('eceExamDurationMinutes', clean);
+    userStore.setItem('eceExamDurationMinutes', clean);
 }
 
 function getConfiguredDurationSeconds() {
-    const mins = parseInt(localStorage.getItem('eceExamDurationMinutes') || document.getElementById('examDurationInput')?.value || 240);
+    const mins = parseInt(userStore.getItem('eceExamDurationMinutes') || document.getElementById('examDurationInput')?.value || 240);
     return Math.max(1, mins) * 60;
 }
 
 function toggleRapidModeSetting(checked) {
     isRapidMode = checked;
-    localStorage.setItem('eceRapidMode', checked ? 'true' : 'false');
+    userStore.setItem('eceRapidMode', checked ? 'true' : 'false');
 }
 
 // Fisher-Yates shuffle for questions & choices (Spec #5)
@@ -1497,15 +1813,15 @@ function saveActiveExamState() {
         isRetakeMode,
         lastUpdated: Date.now()
     };
-    localStorage.setItem('eceActiveExamSession', JSON.stringify(state));
+    userStore.setItem('eceActiveExamSession', JSON.stringify(state));
 }
 
 function clearActiveExamState() {
-    localStorage.removeItem('eceActiveExamSession');
+    userStore.removeItem('eceActiveExamSession');
 }
 
 function restoreActiveExamSession() {
-    const raw = localStorage.getItem('eceActiveExamSession');
+    const raw = userStore.getItem('eceActiveExamSession');
     if (!raw) return false;
     try {
         const state = JSON.parse(raw);
@@ -1571,9 +1887,9 @@ function exportActiveExam() {
     document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 }
 
-function getExamHistory() { try { return JSON.parse(localStorage.getItem('eceExamHistory') || '[]'); } catch(e) { return []; } }
-function saveExamHistory(entry) { const history = getExamHistory(); history.unshift(entry); localStorage.setItem('eceExamHistory', JSON.stringify(history)); }
-function clearExamHistory() { if (confirm("Clear all past scores?")) { localStorage.removeItem('eceExamHistory'); renderExamHistoryList(); } }
+function getExamHistory() { try { return JSON.parse(userStore.getItem('eceExamHistory') || '[]'); } catch(e) { return []; } }
+function saveExamHistory(entry) { const history = getExamHistory(); history.unshift(entry); userStore.setItem('eceExamHistory', JSON.stringify(history)); }
+function clearExamHistory() { if (confirm("Clear all past scores?")) { userStore.removeItem('eceExamHistory'); renderExamHistoryList(); } }
 
 function renderExamHistoryList() {
     const history = getExamHistory();
@@ -1608,74 +1924,128 @@ function uniqueReviewItems(items) {
     return [...new Map(items.map(q => [reviewKey(q), q])).values()];
 }
 
-async function renderAvailableExams() {
+function renderAvailableExams() {
     const list = document.getElementById('availableExamsList');
-    list.innerHTML = '<div class="text-white/40 text-sm py-4">Loading exams...</div>';
-    try {
-        const exams = await getBySubjectDB('examFiles', activeExamSubject);
-        let html = '';
-        if (exams.length === 0) html = `<div class="col-span-1 lg:col-span-2 text-center p-8 text-white/30 text-sm border border-white/5 rounded-xl border-dashed">No exams uploaded for ${activeExamSubject}.</div>`;
-        else {
-            exams.forEach(exam => {
-                html += `
-                    <div class="repo-card group">
-                        <div class="flex flex-col overflow-hidden"><span class="text-white/90 font-medium truncate">${exam.fileName}</span><span class="text-xs text-white/40 mt-1"><i class="fa-solid fa-list-ol mr-1"></i> ${exam.questions.length} items</span></div>
-                        <div class="flex gap-2">
-                            <button onclick="deleteAvailableExam('${exam.id}')" class="w-8 h-8 rounded-lg flex items-center justify-center text-white/30 hover:bg-red-500/20 hover:text-red-400" data-tooltip="Delete Exam"><i class="fa-solid fa-trash"></i></button>
-                            <button onclick="launchStandardExam('${exam.id}')" class="px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/80 hover:bg-white/10 font-medium text-sm flex items-center gap-2" data-tooltip="Start Exam Session"><i class="fa-solid fa-play text-xs opacity-70"></i> Start</button>
-                        </div>
-                    </div>`;
-            });
+    renderRetakeBank();
+    if (!examsLoaded) { list.innerHTML = '<div class="text-white/40 text-sm py-4">Loading exams...</div>'; return; }
+
+    const exams = cloudExams.filter(e => e.subject === activeExamSubject)
+        .sort((a, b) => a.fileName.localeCompare(b.fileName, undefined, { numeric: true }));
+    let html = '';
+    if (exams.length === 0) html = `<div class="col-span-1 lg:col-span-2 text-center p-8 text-white/30 text-sm border border-white/5 rounded-xl border-dashed">No exams uploaded for ${activeExamSubject}.</div>`;
+    else {
+        exams.forEach(exam => {
+            html += `
+                <div class="repo-card group">
+                    <div class="flex flex-col overflow-hidden"><span class="text-white/90 font-medium truncate">${escapeHtml(exam.fileName)}</span><span class="text-xs text-white/40 mt-1"><i class="fa-solid fa-list-ol mr-1"></i> ${exam.questions.length} items</span></div>
+                    <div class="flex gap-2">
+                        <button onclick="deleteAvailableExam('${escapeHtml(exam.id)}')" class="w-8 h-8 rounded-lg flex items-center justify-center text-white/30 hover:bg-red-500/20 hover:text-red-400" data-tooltip="Delete Exam" aria-label="Delete exam"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="launchStandardExam('${escapeHtml(exam.id)}')" class="px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/80 hover:bg-white/10 font-medium text-sm flex items-center gap-2" data-tooltip="Start Exam Session"><i class="fa-solid fa-play text-xs opacity-70"></i> Start</button>
+                    </div>
+                </div>`;
+        });
+    }
+    list.innerHTML = html;
+}
+
+// Reads one .txt / .xlsx / .csv file. `skipped` counts lines that didn't parse.
+async function parseExamFile(file) {
+    if (file.name.toLowerCase().endsWith('.txt')) {
+        const text = await file.text();
+        const questions = parseSingleLineTxtExam(text, file.name);
+        const lines = text.split(/\r?\n/).filter(l => l.trim()).length;
+        return { questions, skipped: lines - questions.length };
+    }
+    const data = await file.arrayBuffer();
+    const workbook = XLSX.read(new Uint8Array(data), { type: 'array' });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+    const questions = [];
+    let skipped = 0;
+    for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || !row.length) continue;
+        if (row.length < 5) { skipped++; continue; }
+        questions.push({
+            topic: String(row[0]||'').trim(),
+            number: row[1]!==undefined?row[1]:'',
+            question: String(row[2]||'').trim(),
+            choices: (String(row[3]||'').trim()).split(/\s*;\s*|\r?\n/).map(s=>s.trim()).filter(Boolean),
+            answer: String(row[4]||'').trim().toUpperCase(),
+            explanation: row[5]||''
+        });
+    }
+    return { questions, skipped };
+}
+
+function subjectFromName(name) {
+    const tags = { MATH: 'math|mathematics', ELEX: 'elex|electronics', GEAS: 'geas', EST: 'est' };
+    const hit = Object.keys(tags).filter(k => new RegExp(`(^|[^a-z])(${tags[k]})(?![a-z])`, 'i').test(name));
+    return hit.length === 1 ? hit[0] : null;
+}
+
+// Shared by "Import" (exam library) and "Import items" (straight into Smart Retake)
+async function importFiles(files, toRetake) {
+    const total = {}, problems = [];
+    let done = 0, duplicates = 0;
+    const taken = new Set(cloudExams.map(e => `${e.subject}|${e.fileName}`));
+
+    for (const file of files) {
+        const subject = subjectFromName(file.name) || activeExamSubject;
+        try {
+            const { questions, skipped } = await parseExamFile(file);
+            if (!questions.length) { problems.push(`${file.name}: no readable questions`); continue; }
+            if (skipped > 0) problems.push(`${file.name}: ${skipped} line(s) skipped`);
+
+            if (toRetake) {
+                const added = addToRetake(questions, subject).length;
+                duplicates += questions.length - added;
+                total[subject] = (total[subject] || 0) + added;
+            } else {
+                if (taken.has(`${subject}|${file.name}`)) { duplicates++; continue; }
+                taken.add(`${subject}|${file.name}`);
+                window.cloudSync.saveExam({ id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, subject, fileName: file.name, questions, uploadedAt: Date.now() });
+                total[subject] = (total[subject] || 0) + 1;
+            }
+            done++;
+        } catch (err) {
+            console.error('Failed parsing file', file.name, err);
+            problems.push(`${file.name}: could not be read`);
         }
-        list.innerHTML = html;
-        const harvested = await getBySubjectDB('masterReview', activeExamSubject);
-                document.getElementById('masterReviewCounter').textContent = `${uniqueReviewItems(harvested).length} harvested items pending`;
-    } catch(e) { list.innerHTML = '<div class="text-red-400 text-sm py-4">Error loading exams.</div>'; }
+    }
+
+    const counts = Object.entries(total).map(([s, n]) => `${s} ${n}`).join(', ');
+    let summary = done ? `${toRetake ? 'Added to Smart Retake' : 'Exams imported'}: ${counts}.` : 'Nothing new was imported.';
+    if (duplicates) summary += `\nAlready there, skipped: ${duplicates} ${toRetake ? 'item(s)' : 'file(s)'}.`;
+    if (problems.length) alert(`${summary}\n\nCheck these:\n${problems.slice(0, 15).join('\n')}${problems.length > 15 ? `\n…and ${problems.length - 15} more` : ''}`);
+    else showToast(summary);
 }
 
 async function handleExamUpload(e) {
-    const files = e.target.files; if (!files || files.length === 0) return;
-    let uploadedCount = 0;
-    for (let file of files) {
-        try {
-            let parsedQs = [];
-            if (file.name.toLowerCase().endsWith('.txt')) {
-                const textContent = await file.text();
-                parsedQs = parseSingleLineTxtExam(textContent, file.name);
-            } else {
-                const data = await file.arrayBuffer();
-                const workbook = XLSX.read(new Uint8Array(data), { type: 'array' });
-                const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-                for (let i = 1; i < jsonData.length; i++) {
-                    const row = jsonData[i]; if (!row || row.length < 5) continue;
-                    parsedQs.push({
-                        topic: String(row[0]||'').trim(),
-                        number: row[1]!==undefined?row[1]:'',
-                        question: String(row[2]||'').trim(),
-                        choices: (String(row[3]||'').trim()).split(/\s*;\s*|\r?\n/).map(s=>s.trim()).filter(Boolean),
-                        answer: String(row[4]||'').trim().toUpperCase(),
-                        explanation: row[5]||''
-                    });
-                }
-            }
-            if (parsedQs.length > 0) {
-                await putDB('examFiles', { id: `ex_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`, subject: activeExamSubject, fileName: file.name, questions: parsedQs, uploadedAt: Date.now() });
-                uploadedCount++;
-            } else {
-                alert(`Could not parse valid questions from ${file.name}. Ensure .txt files follow the single-line specification.`);
-            }
-        } catch(err) { console.error("Failed parsing file", file.name, err); }
-    }
-    if (uploadedCount > 0) renderAvailableExams();
+    const files = [...(e.target.files || [])];
     e.target.value = '';
+    if (!files.length) return;
+    if (!examsLoaded) { showToast('Still loading your exams. Try again in a moment.'); return; }
+    await importFiles(files, false);
 }
 
-async function deleteAvailableExam(id) { if(confirm("Delete this exam file?")) { await deleteDB('examFiles', id); renderAvailableExams(); } }
+async function handleRetakeImport(e) {
+    const files = [...(e.target.files || [])];
+    e.target.value = '';
+    if (!files.length) return;
+    if (!retakeLoaded) { showToast('Still loading Smart Retake. Try again in a moment.'); return; }
+    await importFiles(files, true);
+}
 
-async function launchStandardExam(id) {
+function deleteAvailableExam(id) {
+    const exam = cloudExams.find(e => e.id === id);
+    if (exam && confirm("Delete this exam file?")) window.cloudSync.deleteExam(exam);
+}
+
+function launchStandardExam(id) {
+    const examData = cloudExams.find(e => e.id === id);
+    if (!examData) return;
     try {
-        const examData = await getByIdDB('examFiles', id); if(!examData) return;
         isRetakeMode = false; activeExamId = examData.id; examFileName = examData.fileName;
         examQuestions = randomizeExamQuestions(examData.questions);
         examUserAnswers = Array(examQuestions.length).fill('');
@@ -1686,24 +2056,22 @@ async function launchStandardExam(id) {
         currentRapidIndex = 0;
         isRapidMode = document.getElementById('rapidModeToggle').checked;
         startExamUI(false);
-    } catch(e) { alert("Could not load the exam."); }
+    } catch(e) { console.error(e); alert("Could not load the exam."); }
 }
 
-async function generateRetake() {
-    try {
-        const harvested = await getBySubjectDB('masterReview', activeExamSubject);
-        if(harvested.length === 0) { alert(`0 harvested items for ${activeExamSubject}.`); return; }
-        isRetakeMode = true; activeExamId = null; examFileName = `${activeExamSubject} - Smart Retake`;
-        examQuestions = randomizeExamQuestions(uniqueReviewItems(harvested).slice(0, 100));
-        examUserAnswers = Array(examQuestions.length).fill('');
-        examConfidence = Array(examQuestions.length).fill('—');
-        examRapidRevealed = Array(examQuestions.length).fill(false);
-        examRemainingSeconds = getConfiguredDurationSeconds();
-        isExamPaused = false;
-        currentRapidIndex = 0;
-        isRapidMode = document.getElementById('rapidModeToggle').checked;
-        startExamUI(false);
-    } catch(e) { alert("Failed to generate retake."); }
+function generateRetake() {
+    const harvested = uniqueReviewItems(retakeFor(activeExamSubject));
+    if (harvested.length === 0) { alert(retakeLoaded ? `0 harvested items for ${activeExamSubject}.` : 'Smart Retake is still loading.'); return; }
+    isRetakeMode = true; activeExamId = null; examFileName = `${activeExamSubject} - Smart Retake`;
+    examQuestions = randomizeExamQuestions(harvested.slice(0, 100));
+    examUserAnswers = Array(examQuestions.length).fill('');
+    examConfidence = Array(examQuestions.length).fill('—');
+    examRapidRevealed = Array(examQuestions.length).fill(false);
+    examRemainingSeconds = getConfiguredDurationSeconds();
+    isExamPaused = false;
+    currentRapidIndex = 0;
+    isRapidMode = document.getElementById('rapidModeToggle').checked;
+    startExamUI(false);
 }
 
 function startExamUI(isRestored = false) {
@@ -1713,7 +2081,7 @@ function startExamUI(isRestored = false) {
     document.getElementById('examSummaryView').classList.add('hidden');
     document.getElementById('examActiveView').classList.remove('hidden');
     document.body.classList.add('exam-live');
-    setFocusMode(localStorage.getItem('eceFocusMode') === 'true');
+    setFocusMode(userStore.getItem('eceFocusMode') === 'true');
 
     const badge = (cls, icon, text) => `<span class="shrink-0 px-2 py-0.5 rounded font-mono text-[0.65rem] uppercase ${cls}"><i class="fa-solid ${icon} mr-1"></i>${text}</span>`;
     document.getElementById('activeExamName').innerHTML =
@@ -1746,12 +2114,12 @@ function toggleExamMenu() {
     document.getElementById('examMenu').classList.toggle('hidden');
 }
 document.addEventListener('click', (e) => {
-    if (!e.target.closest('#examMenuBtn')) document.getElementById('examMenu').classList.add('hidden');
+    if (!e.target.closest('#examMenuBtn, [data-keep-menu]')) document.getElementById('examMenu').classList.add('hidden');
 });
 
 function toggleFocusMode() {
     const on = !document.body.classList.contains('focus-mode');
-    localStorage.setItem('eceFocusMode', on);
+    userStore.setItem('eceFocusMode', on);
     setFocusMode(on);
 }
 
@@ -1802,7 +2170,10 @@ function buildQuestionCardDOM(q, index) {
     const selectedLetter = examUserAnswers[index] || '';
     const conf = examConfidence[index] || '—';
 
-    let html = `<div class="font-medium text-white/90 mb-4 leading-relaxed"><span class="text-white/40 mr-2 font-mono">${index + 1}.</span>${q.question}</div><div class="flex flex-col gap-2 mb-4">`;
+    const removeBtn = isRetakeMode
+        ? `<button type="button" class="x-btn" onclick="removeRetakeFromExam(${index})" title="Remove from Smart Retake" aria-label="Remove item ${index + 1} from Smart Retake"><i class="fa-solid fa-xmark"></i></button>`
+        : '';
+    let html = `<div class="flex items-start gap-3 mb-4"><div class="q-text flex-1 min-w-0 font-medium text-white/90 leading-relaxed"><span class="text-white/40 mr-2 font-mono">${index + 1}.</span>${q.question}</div>${removeBtn}</div><div class="flex flex-col gap-2 mb-4">`;
     q.choices.forEach(choiceText => {
         const letter = (choiceText.split('.')[0] || '').trim().toUpperCase();
         let choiceCls = 'exam-choice';
@@ -1956,30 +2327,13 @@ async function submitExam(forceSubmit = false) {
         return { q, mastered: isCorrect && examConfidence[i] === 'Sure' };
     });
 
+    // Wrong or Not Sure goes into Smart Retake; Correct + Sure in a retake graduates it
     try {
-        // question key -> ids of every stored copy of it
-        const saved = new Map();
-        (await getBySubjectDB('masterReview', activeExamSubject)).forEach(item => {
-            const key = reviewKey(item);
-            saved.set(key, [...(saved.get(key) || []), item.id]);
-        });
-
-        for (const { q, mastered } of results) {
-            const key = reviewKey(q);
-            if (!mastered && !saved.has(key)) {
-                // Wrong or Not Sure: keep it for later retakes (stored once only)
-                const id = `mr_${Date.now()}_${Math.random().toString(36).substr(2,6)}`;
-                await putDB('masterReview', {
-                    id, subject: activeExamSubject, question: q.question, choices: q.choices,
-                    answer: q.answer, explanation: q.explanation, topic: q.topic, number: q.number
-                });
-                saved.set(key, [id]);
-            } else if (mastered && isRetakeMode) {
-                // Correct + Sure in a retake: graduate it, including old duplicates
-                for (const id of saved.get(key) || []) await deleteDB('masterReview', id);
-                saved.delete(key);
-            }
-        }
+        addToRetake(results.filter(r => !r.mastered).map(r => {
+            const { id, createdAt, ...q } = r.q;
+            return q;
+        }), activeExamSubject);
+        if (isRetakeMode) results.filter(r => r.mastered).forEach(r => removeFromRetake(r.q, activeExamSubject));
     } catch(e) { console.error('Could not update review items', e); }
     clearActiveExamState();
     saveExamHistory({ fileName: examFileName, subject: activeExamSubject, score: examScore, total: examQuestions.length, timeTaken: finalTime, date: new Date().toISOString() });
@@ -2036,7 +2390,7 @@ function renderExamSummary() {
             } else if (cLetter === selectedLetter && isCorrect) {
                 tag = `<span class="ml-auto text-[0.7rem] uppercase tracking-wider font-mono text-emerald-400">Your Choice • Correct</span>`;
             }
-            return `<div class="p-3 rounded-xl border ${style} flex items-center gap-3 text-sm"><span>${cText}</span>${tag}</div>`;
+            return `<div class="sum-choice p-3 rounded-xl border ${style} flex items-center gap-3 text-sm"><span>${cText}</span>${tag}</div>`;
         }).join('');
 
         html += `
@@ -2045,18 +2399,23 @@ function renderExamSummary() {
                     <span class="font-mono text-sm text-white/50">Item #${i + 1}</span>
                     ${statusBadge}
                 </div>
-                <div class="font-medium text-white/95 mb-4 leading-relaxed">${q.question}</div>
+                <div class="q-text font-medium text-white/95 mb-4 leading-relaxed">${q.question}</div>
                 <div class="flex flex-col gap-2 mb-4">${choicesHtml}</div>
-                <div class="p-4 rounded-xl bg-blue-500/5 border-l-4 border-blue-400 text-sm text-white/80">
+                <div class="sum-exp p-4 rounded-xl bg-blue-500/5 border-l-4 border-blue-400 text-sm text-white/80">
                     <div class="font-semibold text-blue-300 mb-1">Explanation & Key (${q.answer}):</div>
                     <div>${q.explanation || 'No explanation provided.'}</div>
                 </div>
+                <button type="button" class="bank-btn" data-bank="${i}"></button>
             </div>`;
     });
 
     const reviewList = document.getElementById('summaryReviewList');
     reviewList.innerHTML = html;
     typesetMath(reviewList);
+    reviewList.querySelectorAll('[data-bank]').forEach(btn => {
+        btn.onclick = () => toggleBankItem(examQuestions[+btn.dataset.bank]);
+    });
+    refreshBankButtons();
 
     document.querySelectorAll('#summaryFilters .filter-btn').forEach(btn => {
         btn.onclick = (e) => {
@@ -2345,6 +2704,42 @@ function setInkSize(val) {
     document.getElementById('inkSizeValue').textContent = `${size}px`;
 }
 
+// ─── HIDE / SHOW THE DRAWING TOOLBAR ───
+function setInkToolbarHidden(hidden) {
+    if (hidden) setInkMode('off');   // never leave an invisible pen active
+    document.getElementById('examInkToolbar').classList.toggle('collapsed', hidden);
+    const btn = document.getElementById('inkToggleBtn');
+    const label = hidden ? 'Show drawing tools' : 'Hide tools';
+    btn.innerHTML = `<i class="fa-solid ${hidden ? 'fa-pen-ruler' : 'fa-chevron-down'}"></i>`;
+    btn.dataset.tooltip = label;
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-expanded', !hidden);
+}
+function toggleInkToolbar() {
+    const hidden = !document.getElementById('examInkToolbar').classList.contains('collapsed');
+    setInkToolbarHidden(hidden);
+    userStore.setItem('eceInkHidden', hidden);
+}
+
+// ─── EXAM TEXT SIZE ───
+const EXAM_SCALES = [1, 1.15, 1.3, 1.5, 1.75, 2];
+function setExamFont(scale) {
+    if (!EXAM_SCALES.includes(scale)) scale = 1.15;
+    document.getElementById('examMode').style.setProperty('--exam-scale', scale);
+    document.getElementById('fontScaleLabel').textContent = `${Math.round(scale * 100)}%`;
+    document.getElementById('fontDownBtn').disabled = scale === EXAM_SCALES[0];
+    document.getElementById('fontUpBtn').disabled = scale === EXAM_SCALES[EXAM_SCALES.length - 1];
+}
+function stepExamFont(delta) {
+    const now = parseFloat(document.getElementById('examMode').style.getPropertyValue('--exam-scale')) || 1.15;
+    const next = EXAM_SCALES[EXAM_SCALES.indexOf(now) + delta];
+    if (!next) return;
+    // Text reflows, so existing drawings would no longer line up (Undo brings them back)
+    if (inkStrokes.length) { clearExamInk(); showToast('Drawings cleared because the text moved. Undo restores them.'); }
+    setExamFont(next);
+    userStore.setItem('eceExamFontScale', next);
+}
+
 function initExamInk() {
     const canvas = getInkCanvas();
     const view = document.getElementById('examActiveView');
@@ -2403,34 +2798,282 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-document.addEventListener('DOMContentLoaded', async () => {
-    try { await initIndexedDB(); } catch(e) { console.error("DB init failed", e); }
+document.getElementById('retakeFileInput').addEventListener('change', handleRetakeImport);
 
-    const savedDuration = localStorage.getItem('eceExamDurationMinutes') || '240';
-    const durInput = document.getElementById('examDurationInput');
-    if (durInput) durInput.value = savedDuration;
+// Called by the Firebase module once a member account is signed in.
+// (Signing out reloads the page, so this only ever runs for one account.)
+window.startApp = async ({ uid }) => {
+    userPrefix = `u:${uid}:`;
+    try { await offerOldData(uid); } catch(e) { console.error('Could not move old data', e); }
 
-    const savedRapid = localStorage.getItem('eceRapidMode') === 'true';
-    const rapidToggle = document.getElementById('rapidModeToggle');
-    if (rapidToggle) { rapidToggle.checked = savedRapid; isRapidMode = savedRapid; }
+    progressData = getProgressData();
+    document.getElementById('examDurationInput').value = userStore.getItem('eceExamDurationMinutes') || '240';
+    const savedRapid = userStore.getItem('eceRapidMode') === 'true';
+    document.getElementById('rapidModeToggle').checked = savedRapid;
+    isRapidMode = savedRapid;
+    setExamFont(parseFloat(userStore.getItem('eceExamFontScale')) || 1.15);
+    setInkToolbarHidden(userStore.getItem('eceInkHidden') === 'true');
 
     renderProgress();
     loadTimerState();
     updateSessionDisplay();
     updateCountdown();
     renderExamHistoryList();
-    await renderAvailableExams();
+    renderAvailableExams();
 
     // Automatically resume an interrupted exam session if one exists
     if (!restoreActiveExamSession()) {
-        const initialTab = localStorage.getItem('eceActiveTab');
+        const initialTab = userStore.getItem('eceActiveTab');
         switchTab(initialTab && initialTab !== 'dashboard' ? initialTab : 'progress');
+    } else {
+        // the resumed exam may belong to a different subject than the default
+        document.getElementById('examSubjectSelector').value = activeExamSubject;
+        document.getElementById('activeSubjectLabel').textContent = activeExamSubject;
     }
-});
+};
 document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttribute('title'));
 </script>
 
 
 <div id="toastContainer"></div>
+</div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  import {
+    initializeFirestore,
+    persistentLocalCache,
+    persistentMultipleTabManager,
+    collection,
+    doc,
+    onSnapshot,
+    writeBatch
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  // Firebase web config. It is meant to be public; firestore.rules is what protects the data.
+  const firebaseConfig = {
+    apiKey: "AIzaSyCS5KQM-b4FxWqkaZXX2uzeDtQmvUmXF8I",
+    authDomain: "board-exam-e05f1.firebaseapp.com",
+    projectId: "board-exam-e05f1",
+    storageBucket: "board-exam-e05f1.firebasestorage.app",
+    messagingSenderId: "650663326744",
+    appId: "1:650663326744:web:ac2c034caf1dcb4d853f6d",
+    measurementId: "G-QBB20T47JW"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  // Local cache: keeps working if the connection drops, and changes upload later
+  const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+
+  const $ = id => document.getElementById(id);
+  let uid = null;
+  let startedFor = null;
+
+  // ─── Sign-in screen ───
+  const MESSAGES = {
+    "auth/invalid-credential": "Wrong email or password.",
+    "auth/invalid-email": "That email address isn't valid.",
+    "auth/user-disabled": "This account has been disabled. Contact your administrator.",
+    "auth/too-many-requests": "Too many attempts. Wait a few minutes, then try again.",
+    "auth/network-request-failed": "No connection. Check your internet and try again."
+  };
+  const busy = on => { $("loginBtn").disabled = on; $("loginBtn").textContent = on ? "Signing in…" : "Sign In"; };
+  const showGate = () => { $("bootSplash").hidden = true; $("appShell").style.display = "none"; $("authGate").hidden = false; busy(false); };
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("loginError").textContent = "";
+    busy(true);
+    try {
+      await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
+    } catch (err) {
+      $("loginError").textContent = MESSAGES[err.code] || "Sign-in failed. Please try again.";
+      busy(false);
+    }
+  });
+
+  $("togglePassword").addEventListener("click", () => {
+    const input = $("loginPassword");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    $("togglePassword").setAttribute("aria-pressed", show);
+    $("togglePassword").setAttribute("aria-label", show ? "Hide password" : "Show password");
+    $("togglePassword").innerHTML = `<i class="fa-solid ${show ? "fa-eye-slash" : "fa-eye"}"></i>`;
+  });
+
+  $("signOutBtn").addEventListener("click", async () => {
+    if ($("syncStatus").dataset.state !== "synced" &&
+        !confirm("Some changes haven't uploaded yet. They'll upload the next time you sign in on this device. Sign out anyway?")) return;
+    await signOut(auth);
+  });
+
+  // Only accounts made by the batch script carry the "member" claim
+  async function isMember(user) {
+    const key = `u:${user.uid}:eceMember`;
+    try {
+      let member = (await user.getIdTokenResult()).claims.member === true;
+      if (!member) member = (await user.getIdTokenResult(true)).claims.member === true;
+      if (member) localStorage.setItem(key, "1"); else localStorage.removeItem(key);
+      return member;
+    } catch (err) {
+      // Offline with an expired token: trust the last check. The rules still guard the cloud data.
+      if (err.code === "auth/network-request-failed" && localStorage.getItem(key)) return true;
+      throw err;
+    }
+  }
+
+  // ─── Gate the app behind auth state ───
+  onAuthStateChanged(auth, async (user) => {
+    window.authReady = true;
+    if (!user) {
+      // A full reload is the surest way to drop the previous account's data from memory
+      if (startedFor) { location.reload(); return; }
+      showGate();
+      return;
+    }
+    if (startedFor) { if (startedFor !== user.uid) location.reload(); return; }
+
+    let member = false;
+    try { member = await isMember(user); }
+    catch (err) {
+      await signOut(auth);
+      $("loginError").textContent = "Couldn't check this account. Connect to the internet and try again.";
+      return;
+    }
+    if (!member) {
+      await signOut(auth);
+      $("loginError").textContent = "This account isn't activated yet. Contact your administrator.";
+      return;
+    }
+
+    uid = startedFor = user.uid;
+    $("currentUserEmail").textContent = user.email || user.uid;
+    $("bootSplash").hidden = true;
+    $("authGate").hidden = true;
+    $("loginForm").reset();
+    $("appShell").style.display = "block";
+    await window.startApp({ uid, email: user.email });
+    listen();
+  });
+
+  // ─── Sync status ───
+  const state = { exams: {}, smartRetake: {}, failed: false };
+  function paintStatus() {
+    const metas = [state.exams, state.smartRetake];
+    const [kind, label, icon] =
+      state.failed ? ["error", "Sync problem", "fa-triangle-exclamation"] :
+      !navigator.onLine ? ["offline", "Offline", "fa-cloud-arrow-up"] :
+      metas.some(m => m.pending) ? ["saving", "Saving…", "fa-cloud-arrow-up"] :
+      metas.some(m => m.cached !== false) ? ["loading", "Connecting…", "fa-cloud"] :
+      ["synced", "Synced", "fa-cloud"];
+    $("syncStatus").dataset.state = kind;
+    $("syncStatus").title = label;
+    $("syncStatus").innerHTML = `<i class="fa-solid ${icon}"></i><span>${label}</span>`;
+  }
+  window.addEventListener("online", paintStatus);
+  window.addEventListener("offline", paintStatus);
+
+  function fail(err) {
+    console.error(err);
+    state.failed = true;
+    paintStatus();
+    window.showToast(err.code === "permission-denied"
+      ? "The cloud refused access. Ask your administrator to check the Firestore rules."
+      : `Cloud sync failed: ${err.message}`);
+  }
+
+  // Large exams are split so each document stays under Firestore's 1 MB limit
+  const MAX_PART_BYTES = 600000;
+  const encoder = new TextEncoder();
+  function splitQuestions(questions) {
+    const parts = [[]];
+    let size = 0;
+    for (const q of questions) {
+      const bytes = encoder.encode(JSON.stringify(q)).length + 1;
+      if (size + bytes > MAX_PART_BYTES && parts.at(-1).length) { parts.push([]); size = 0; }
+      parts.at(-1).push(q);
+      size += bytes;
+    }
+    return parts;
+  }
+
+  function joinExams(docs) {
+    const byExam = new Map();
+    for (const d of docs) {
+      const examId = d.data.examId || d.id;
+      if (!byExam.has(examId)) byExam.set(examId, []);
+      byExam.get(examId).push(d);
+    }
+    const exams = [];
+    for (const [id, list] of byExam) {
+      list.sort((a, b) => (a.data.part || 0) - (b.data.part || 0));
+      const { subject, fileName, uploadedAt, parts = 1 } = list[0].data;
+      if (list.length < parts) continue;   // still arriving
+      try {
+        exams.push({ id, subject, fileName, uploadedAt, partIds: list.map(d => d.id), questions: list.flatMap(d => JSON.parse(d.data.data)) });
+      } catch (e) { console.error("Unreadable exam document", id, e); }
+    }
+    return exams;
+  }
+
+  function listen() {
+    const watch = (name, onData) => onSnapshot(
+      collection(db, "users", uid, name),
+      { includeMetadataChanges: true },
+      snap => {
+        Object.assign(state[name], { pending: snap.metadata.hasPendingWrites, cached: snap.metadata.fromCache });
+        paintStatus();
+        // An empty offline cache doesn't mean the account is empty
+        if (snap.metadata.fromCache && snap.empty && navigator.onLine) return;
+        if (snap.docChanges().length || !state[name].delivered) {
+          onData(snap.docs.map(d => ({ id: d.id, data: d.data() })));
+        }
+        state[name].delivered = true;
+      },
+      fail
+    );
+    watch("exams", docs => window.onCloudExams(joinExams(docs)));
+    watch("smartRetake", docs => window.onCloudRetake(docs.map(d => ({ ...d.data, id: d.id }))));
+    paintStatus();
+  }
+
+  // ─── Writes ───
+  // Not awaited: the local cache updates at once and the server confirms later.
+  function commit(ops) {
+    if (!uid) return;
+    for (let i = 0; i < ops.length; i += 400) {
+      const batch = writeBatch(db);
+      ops.slice(i, i + 400).forEach(([col, id, data]) => {
+        const ref = doc(db, "users", uid, col, String(id));
+        if (data) batch.set(ref, data); else batch.delete(ref);
+      });
+      batch.commit().catch(fail);
+    }
+  }
+
+  window.cloudSync = {
+    saveExam(exam) {
+      const parts = splitQuestions(exam.questions);
+      // one batch per part keeps each request small
+      parts.forEach((questions, i) => commit([["exams", i ? `${exam.id}_p${i}` : exam.id, {
+        examId: exam.id, part: i, parts: parts.length,
+        subject: exam.subject, fileName: exam.fileName, uploadedAt: exam.uploadedAt || Date.now(),
+        data: JSON.stringify(questions)
+      }]]));
+    },
+    deleteExam: exam => commit(exam.partIds.map(id => ["exams", id, null])),
+    saveRetakeItems(items) {
+      // JSON round-trip drops undefined values, which Firestore rejects
+      commit(items.map(({ id, ...item }) => ["smartRetake", id, JSON.parse(JSON.stringify(item))]));
+    },
+    removeRetakeItems: ids => commit(ids.map(id => ["smartRetake", id, null]))
+  };
+</script>
 </body>
 </html>
