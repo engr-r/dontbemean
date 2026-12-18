@@ -522,6 +522,37 @@
         .edit-actions #editReset[hidden] { display: none; }
         .edit-actions button[type="submit"] { background: #2563eb; border-color: #2563eb; color: #fff; }
 
+        /* ─── AI PRACTICE (Gemini) ─── */
+        #aiDialog { width: min(560px, calc(100vw - 20px)); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); margin: auto; padding: 0; overflow-y: auto;
+            color: var(--text-primary); background: #0b1426; border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; box-shadow: 0 30px 70px rgba(0,0,0,0.7); }
+        #aiDialog::backdrop { background: rgba(2,6,16,0.75); }
+        #aiBox { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+        #aiBox h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+        #aiBox h3 i { color: var(--accent-amber); margin-right: 6px; }
+        #aiBox [hidden] { display: none !important; }
+        #aiBox > div { display: flex; flex-direction: column; gap: 12px; }
+        .ai-steps { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 7px; font-size: 0.85rem; line-height: 1.45; color: var(--text-secondary); }
+        .ai-steps a { color: var(--blue-soft); text-decoration: underline; }
+        .ai-steps b { color: var(--text-primary); font-weight: 600; }
+        .ai-fine { margin: 0; font-size: 0.75rem; line-height: 1.45; color: var(--text-muted); }
+        .ai-line { margin: 0; font-size: 0.95rem; font-weight: 600; }
+        #aiKeyInput { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; font: 400 16px/1.45 'Plus Jakarta Sans', sans-serif; letter-spacing: normal; text-transform: none;
+            color: var(--text-primary); background: var(--bg-input); border: 1px solid var(--border-highlight); outline: none; }
+        #aiKeyInput:focus { border-color: var(--blue-glow); }
+        .ai-error { margin: 0; font-size: 0.78rem; color: var(--accent-red); }
+        .ai-status { white-space: pre-line; padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; line-height: 1.45; background: rgba(59,126,248,0.1); border: 1px solid rgba(59,126,248,0.25); color: var(--text-primary); }
+        .ai-status.ai-ok { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); }
+        .ai-status.ai-err { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); }
+        .ai-topics { margin: 0; padding-left: 1.2rem; max-height: 150px; overflow-y: auto; font-size: 0.78rem; line-height: 1.5; color: var(--text-secondary); }
+        .ai-topics:empty { display: none; }
+        .ai-help summary { cursor: pointer; font-size: 0.8rem; color: var(--blue-soft); }
+        .ai-help .ai-steps { margin-top: 10px; }
+        .ai-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+        .ai-actions button { padding: 10px 16px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border-highlight); background: transparent; color: var(--text-secondary); }
+        .ai-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .ai-actions .ai-left { margin-right: auto; }
+        .ai-actions .ai-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+
         /* ─── HIDEABLE INK TOOLBAR ─── */
         #examInkToolbar.collapsed { opacity: 0.85; }
         #examInkToolbar.collapsed > :not(#inkToggleBtn) { display: none !important; }
@@ -641,31 +672,30 @@
 <main class="flex-1 card flex flex-col overflow-hidden h-[calc(100dvh-96px)] md:h-[calc(100vh-144px)] min-h-[500px] w-full">
         
         <div id="progress" class="tab-content active h-full flex-col flex-1 overflow-hidden min-h-0">
-            <div class="p-6 md:px-10 md:py-8 shrink-0" style="border-bottom:1px solid var(--border-subtle);background:rgba(0,0,0,0.1);">
-                <div class="flex flex-col lg:flex-row justify-between items-start mb-6 gap-4">
+            <div class="px-4 py-2.5 md:px-6 md:py-3 shrink-0" style="border-bottom:1px solid var(--border-subtle);background:rgba(0,0,0,0.1);">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-2.5 gap-2 lg:gap-4">
                     <div>
-                        <h2 style="font-size:1.75rem;font-weight:600;color:var(--text-primary);margin-bottom:4px;">Topic Mastery & TOS</h2>
-                        <p class="text-xs text-slate-400">Integrated Table of Specifications with automatic item distribution across all 209 board topics.</p>
+                        <h2 style="font-size:1.25rem;font-weight:600;color:var(--text-primary);margin:0;white-space:nowrap;">Topic Mastery & TOS</h2>
+                        <p class="hidden sm:block text-[11px] text-slate-400">Table of Specifications with automatic item distribution across all 209 board topics.</p>
                     </div>
-                    <div class="flex gap-3 shrink-0 w-full lg:w-auto">
-                        <button onclick="openAddTopicModal()" class="action-btn action-btn-primary flex-1 justify-center" data-tooltip="Add Custom Topic" title="Add Topic"><i class="fa-solid fa-plus"></i> Add Topic</button>
-                        <button onclick="resetMastery()" class="action-btn action-btn-danger shrink-0" data-tooltip="Reset All Mastery Ratings" title="Reset Data"><i class="fa-solid fa-rotate-left"></i></button>
-                    </div>
-                </div>
-
-                <!-- Integrated TOS Distribution Overview -->
-                <div id="tosDistributionBar" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
-
-                <div style="display:flex;align-items:center;gap:12px;background:var(--bg-input);padding:10px 16px;border-radius:12px;border:1px solid var(--border-subtle); overflow-x:auto; width: fit-content; max-width: 100%;">
-                    <label style="font-weight:500;color:var(--text-secondary);font-size:0.85rem;white-space:nowrap;">Filter:</label>
-                    <select id="subjectFilter" onchange="renderProgress()" class="filter-select w-auto" style="background:transparent; border:none; padding:0; color:var(--text-primary); outline:none; box-shadow:none; cursor:pointer; min-width: 120px;">
+                    <div class="flex items-center gap-2 shrink-0 w-full lg:w-auto">
+                        <div style="display:flex;align-items:center;gap:8px;background:var(--bg-input);padding:6px 12px;border-radius:10px;border:1px solid var(--border-subtle);">
+                            <label style="font-weight:500;color:var(--text-secondary);font-size:0.78rem;white-space:nowrap;">Filter:</label>
+                            <select id="subjectFilter" onchange="renderProgress()" class="filter-select w-auto" style="background:transparent; border:none; padding:0; color:var(--text-primary); outline:none; box-shadow:none; cursor:pointer; min-width: 100px; font-size:0.85rem;">
                         <option value="ALL" style="background:var(--bg-deep);">All Fields</option>
                         <option value="Mathematics" style="background:var(--bg-deep);">Mathematics</option>
                         <option value="GEAS" style="background:var(--bg-deep);">GEAS</option>
                         <option value="Electronics" style="background:var(--bg-deep);">Electronics</option>
                         <option value="EST" style="background:var(--bg-deep);">EST</option>
-                    </select>
+                            </select>
+                        </div>
+                        <button onclick="openAddTopicModal()" class="action-btn action-btn-primary flex-1 lg:flex-none justify-center" style="padding-top:7px;padding-bottom:7px;" data-tooltip="Add Custom Topic" title="Add Topic"><i class="fa-solid fa-plus"></i> Add Topic</button>
+                        <button onclick="resetMastery()" class="action-btn action-btn-danger shrink-0" style="padding-top:7px;padding-bottom:7px;" data-tooltip="Reset All Mastery Ratings" title="Reset Data"><i class="fa-solid fa-rotate-left"></i></button>
+                    </div>
                 </div>
+
+                <!-- Integrated TOS Distribution Overview -->
+                <div id="tosDistributionBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
             </div>
 
             <div style="flex:1; overflow-y:auto; overflow-x:auto; position:relative;">
@@ -744,14 +774,13 @@
         </div>
 
         <div id="examMode" class="tab-content h-full flex-col flex-1 overflow-hidden min-h-0 relative">
-            <div class="p-6 md:px-10 md:py-8 shrink-0 transition-all duration-300" id="examHeaderTop" style="border-bottom:1px solid var(--border-subtle);background:rgba(0,0,0,0.1);">
-                <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
+            <div class="px-4 py-2.5 md:px-6 md:py-3 shrink-0 transition-all duration-300" id="examHeaderTop" style="border-bottom:1px solid var(--border-subtle);background:rgba(0,0,0,0.1);">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-2 lg:gap-4">
                     <div>
-                        <h2 style="font-size:1.75rem;font-weight:600;color:var(--text-primary);margin-bottom:4px;">Exam Simulator</h2>
-                        <p style="font-size:0.85rem;color:var(--text-muted);" id="examSubtext">Select many .txt/.xlsx/.csv files at once. A subject in the file name (MATH, ELEX, GEAS, EST) is filed there; others go to the selected subject.</p>
+                        <h2 style="font-size:1.25rem;font-weight:600;color:var(--text-primary);margin:0;white-space:nowrap;">Exam Simulator</h2>
                     </div>
                     
-                    <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto bg-black/20 px-4 py-2.5 rounded-xl border border-white/5">
+                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto bg-black/20 px-3 py-1.5 rounded-xl border border-white/5">
                         <select id="examSubjectSelector" class="bg-transparent border-none text-white outline-none text-sm font-medium cursor-pointer uppercase tracking-wider" onchange="changeExamSubject()" data-tooltip="Select Subject">
                             <option value="MATH" style="background:var(--bg-deep);">Mathematics</option>
                             <option value="ELEX" style="background:var(--bg-deep);">Electronics</option>
@@ -777,12 +806,15 @@
 
                         <input type="file" id="examFileInput" accept=".txt,.xlsx,.xls,.csv" multiple class="hidden">
                         <button onclick="document.getElementById('examFileInput').click()" class="icon-btn-raw hover:text-blue-400" data-tooltip="Batch import exams (.txt, .xlsx, .csv)" title="Upload Files">
-                            <i class="fa-solid fa-file-import"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Import</span>
+                            <i class="fa-solid fa-file-import"></i> <span class="text-xs font-medium ml-1 hidden sm:inline">Import</span>
                         </button>
                         <button onclick="generateRetake()" class="icon-btn-raw hover:text-amber-400" data-tooltip="Generate Weak-Point Retake" title="Generate Retake">
-                                                       <i class="fa-solid fa-repeat"></i> <span class="text-sm font-medium ml-1.5 hidden sm:inline">Retake</span>
+                                                       <i class="fa-solid fa-repeat"></i> <span class="text-xs font-medium ml-1 hidden sm:inline">Retake</span>
                         </button>
-                        <button onclick="clearExamHistory()" class="icon-btn-raw hover:text-red-400 ml-auto xl:ml-1" data-tooltip="Clear Exam History" title="Clear Past History">
+                        <button onclick="openAiDialog()" class="icon-btn-raw hover:text-emerald-400" data-tooltip="AI practice from your weak points (Gemini)" title="AI Practice">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="text-xs font-medium ml-1 hidden sm:inline">AI Practice</span>
+                        </button>
+                        <button onclick="clearExamHistory()" class="icon-btn-raw hover:text-red-400 ml-auto lg:ml-0" data-tooltip="Clear Exam History" title="Clear Past History">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
@@ -1004,6 +1036,47 @@
             <button type="submit">Save</button>
         </div>
     </form>
+</dialog>
+
+<template id="aiStepsTpl">
+    <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> and sign in with your Google account.</li>
+    <li>Accept the terms if Google asks.</li>
+    <li>Click <b>Create API key</b>. If asked, pick or create a project.</li>
+    <li>Copy the key it shows.</li>
+    <li>Paste it into the box on this screen and press <b>Save key</b>.</li>
+</template>
+
+<dialog id="aiDialog" aria-labelledby="aiTitle">
+    <div id="aiBox">
+        <h3 id="aiTitle"><i class="fa-solid fa-wand-magic-sparkles"></i>AI Practice from Weak Points</h3>
+
+        <div id="aiKeyView" hidden>
+            <p class="edit-note" style="margin:0;">Add your own free Gemini API key. The app uses it to turn your Smart Retake weak points into a fresh 50-question exam.</p>
+            <ol class="ai-steps" id="aiSteps"></ol>
+            <label class="edit-label">Your Gemini API key<input type="password" id="aiKeyInput" autocomplete="off" spellcheck="false" placeholder="Paste your key here"></label>
+            <p class="ai-error" id="aiKeyError" hidden>That doesn't look like a full key. Copy it again from Google AI Studio.</p>
+            <p class="ai-fine">The key is stored only in this browser for this account. It is sent only to Google. The free tier has daily limits, and Google's free-tier terms may let it use submitted content to improve its products.</p>
+            <div class="ai-actions">
+                <button type="button" id="aiKeyCancel" onclick="getGeminiKey() ? aiShowView('run') : closeAiDialog()">Cancel</button>
+                <button type="button" class="ai-primary" onclick="saveGeminiKey()">Save key</button>
+            </div>
+        </div>
+
+        <div id="aiRunView" hidden>
+            <p class="ai-line" id="aiSummary"></p>
+            <p class="edit-note" style="margin:0;">Gemini first matches your missed questions to the board exam TOS topics, then writes 50 new questions on those topics, so the exam covers the topic and not just the questions you missed. The conceptual vs problem-solving mix follows what you got wrong most. It is saved to your exams as a new file.</p>
+            <p class="ai-error" id="aiEmpty" hidden>Nothing in Smart Retake for this subject yet. Miss some questions or import items first.</p>
+            <div class="ai-status" id="aiStatus" role="status" aria-live="polite" hidden></div>
+            <ol class="ai-topics" id="aiTopics"></ol>
+            <details class="ai-help"><summary>How to get a Gemini key</summary><ol class="ai-steps" id="aiStepsHelp"></ol></details>
+            <div class="ai-actions">
+                <button type="button" class="ai-left" id="aiChangeKey" onclick="aiShowView('key')">Change key</button>
+                <button type="button" id="aiRemoveKey" onclick="removeGeminiKey()">Remove key</button>
+                <button type="button" onclick="closeAiDialog()">Close</button>
+                <button type="button" class="ai-primary" id="aiGo" onclick="runAiPractice()"></button>
+            </div>
+        </div>
+    </div>
 </dialog>
 
 <script>
@@ -1814,12 +1887,12 @@ function renderTOSDistributionBar() {
         const readinessSum = topics.reduce((acc, t) => acc + (masteryWeights[getSavedMastery(t.id)] || 0), 0);
         const readinessPct = Math.round((readinessSum / totalTopics) * 100);
         return `
-            <div class="p-3.5 rounded-xl bg-black/25 border ${sub.border} flex flex-col justify-between">
-                <div class="flex justify-between items-center mb-1">
-                    <span class="font-bold text-xs uppercase tracking-wider ${sub.cls}">${sub.short} TOS</span>
-                    <span class="font-mono text-xs text-white/80 font-semibold">${readinessPct}% Ready</span>
+            <div class="px-2.5 py-1.5 rounded-lg bg-black/25 border ${sub.border} flex flex-col justify-between" title="${courses} courses, ${totalTopics} topics, 100 items">
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-[0.68rem] uppercase tracking-wider ${sub.cls}">${sub.short} TOS</span>
+                    <span class="font-mono text-[0.68rem] text-white/80 font-semibold">${readinessPct}% Ready</span>
                 </div>
-                <div class="text-[0.72rem] text-white/50">${courses} Courses • ${totalTopics} Topics • 100 Items</div>
+                <div class="text-[0.62rem] leading-tight text-white/45 whitespace-nowrap overflow-hidden text-ellipsis">${courses} courses • ${totalTopics} topics • 100 items</div>
             </div>`;
     }).join('');
 }
@@ -2147,6 +2220,7 @@ function renderExamHistoryList() {
 
 function changeExamSubject() {
     activeExamSubject = document.getElementById('examSubjectSelector').value;
+    userStore.setItem('eceExamSubject', activeExamSubject);
     document.getElementById('activeSubjectLabel').textContent = activeExamSubject;
     renderAvailableExams();
 }
@@ -2175,7 +2249,7 @@ function renderAvailableExams() {
         exams.forEach(exam => {
             html += `
                 <div class="repo-card group">
-                    <div class="flex flex-col overflow-hidden"><span class="text-white/90 font-medium truncate">${escapeHtml(exam.fileName)}</span><span class="text-xs text-white/40 mt-1"><i class="fa-solid fa-list-ol mr-1"></i> ${exam.questions.length} items${exam.shared ? ' · <i class="fa-solid fa-users mr-1"></i>Shared' : ''}</span></div>
+                    <div class="flex flex-col overflow-hidden"><span class="text-white/90 font-medium truncate">${escapeHtml(exam.fileName)}</span><span class="text-xs text-white/40 mt-1"><i class="fa-solid fa-list-ol mr-1"></i> ${exam.questions.length} items${exam.shared ? ' · <i class="fa-solid fa-users mr-1"></i>Shared' : ''}${/_weakpoints\d+$/.test(exam.fileName) ? ' · <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AI' : ''}</span></div>
                     <div class="flex gap-2">
                         ${exam.shared ? '' : `<button onclick="deleteAvailableExam('${escapeHtml(exam.id)}')" class="w-8 h-8 rounded-lg flex items-center justify-center text-white/30 hover:bg-red-500/20 hover:text-red-400" data-tooltip="Delete Exam" aria-label="Delete exam"><i class="fa-solid fa-trash"></i></button>`}
                         <button onclick="launchStandardExam('${escapeHtml(exam.id)}')" class="px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/80 hover:bg-white/10 font-medium text-sm flex items-center gap-2" data-tooltip="Start Exam Session"><i class="fa-solid fa-play text-xs opacity-70"></i> Start</button>
@@ -2296,6 +2370,439 @@ function launchStandardExam(id) {
         startExamUI(false);
     } catch(e) { console.error(e); alert("Could not load the exam."); }
 }
+
+// ─── AI PRACTICE: weak points -> TOS topics -> 50 fresh questions (each user's own Gemini key) ───
+// Model names are tried in order; if Google retires one (404) the next is used.
+const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+const AI_COUNT = 50;           // questions per run
+const AI_MAX_RETAKE = 100;     // newest Smart Retake items that decide the topics and the mix
+const AI_LABEL_BATCH = 40;     // new, unlabeled items sent to Gemini per run (stems only)
+const AI_MAX_PREVIOUS = 40;    // earlier AI questions listed so they are not repeated
+const SUBJECT_NAMES = { MATH: 'Mathematics', ELEX: 'Electronics', GEAS: 'GEAS', EST: 'EST' };
+
+// Table of Specifications, from ece_tos.txt: subject -> [course, [topics]]
+const ECE_TOS = {
+    MATH: [
+        ['Differential Calculus', ['Functions, Continuity, Limits', 'Derivatives and Its Applications', 'Higher-Order Derivatives', 'Parametric Equations', 'Partial Differentiation']],
+        ['Integral Calculus', ['Integration Concepts/Formulas', 'Integration Techniques', 'Improper Integrals', 'Application of Integral', 'Multiple Integration and its application']],
+        ['Differential Equation', ['First-Order, First-Degree ODE and its Application', 'Higher-Order ODE and its Application', 'Laplace Transforms, Inverses, and its applications']],
+        ['Advanced Engineering Mathematics for ECE', ['Complex Numbers and its Applications', 'Series and Transforms (Power Series, Bessel, Legendre, Fourier Series and Applications; Fourier Transforms, Inverses, and applications)', 'Partial Differential Equations', 'Simultaneous linear and non-linear equations', 'Numerical Differentiation, Integration and Optimization']],
+        ['Engineering Data Analysis', ['Obtaining Data', 'Statistical Sampling, distribution, and intervals (Probability Distributions, Sampling Distributions and Point Estimation of parameters, Statistical Intervals)', 'Test of Hypothesis', 'Regression and Correlation', 'Design of Experiments']],
+        ['Electromagnetics', ['Vector Analysis (algebra of vectors, vector product, calculus of vectors and vector identities, derivative of a vector functions)', 'Directional derivative, gradient, divergence, curl', "Integral Theorems, Green's Lemma, Divergence Theorem and Stokes' Theorem"]],
+        ['Signals, Spectra & Signal Processing', ['Z-Transforms', 'Convolution', 'Correlation']],
+        ['Feedback and Control Systems', ['Pole and zero determinations', 'Transient response', 'Block diagram and signal flow', 'Advanced Stability Criteria', 'System Type & Steady-State Error', 'Controller Tuning and Compensator', 'State-Space Analysis & System Stability']]
+    ],
+    GEAS: [
+        ['Chemistry for Engineers', ['Energy', 'Chemistry of Engg Materials', 'Chemistry of the Nano materials', 'Chemistry of the Environment', 'Special Topics specific to the field of expertise']],
+        ['Physics for Engineers', ['Work, Energy and Power', 'Impulse and Momentum', 'Kinematics', 'Dynamics', 'Rotation and Dynamic of Rotation', 'Elasticity', 'Oscillations/Waves', 'Fluids', 'Heat Transfer', 'Electrostatics', 'Electricity', 'Magnetism', 'Optics']],
+        ['Engineering Economics', ['Engg Economics Introduction Terms', 'Money-Time Relationship and Equivalence', 'Basic Economy Study Methods', 'Decisions Under Certainty', 'Decisions Recognizing Risk', 'Decision Admitting Uncertainty']],
+        ['Engineering Management', ['Evolution of Mgt Theory', 'Management and Its Function', 'Planning, Leading, Organizing and Controlling', 'Managing Product and Service Operations', 'Managing the Marketing Function', 'Managing the Finance Function']],
+        ['Technopreneurship 101', ['Technopreneurship Introduction', 'Customers', 'Value Proposition', 'Market Identification and Analysis', 'Creating Competitive Advantage', 'Business Models', 'Introduction to Intellectual Property', 'Execution and Business Plan', 'Financial Analysis and Accounting Basics', 'Raising Capital', 'Ethics, social responsibility, and Globalization']],
+        ['Physics 2', ['Thermodynamics', 'Condensed Matter', 'Atomic/Nuclear', 'Electricity', 'Magnetism', 'EM Induction', 'Inductance/AC', 'Optics']],
+        ['Materials Science and Engineering', ['Review Fundamentals', "Modern material's atomic structure and interatomic bonding", 'The structure of crystalline materials', 'Crystalline and non-crystalline materials', 'Imperfections in solid', 'Diffusion in solids', 'Mechanical properties of metals', 'Application and Processing of metal alloys', 'Structure and properties of ceramics', 'Applications and processing of ceramics', 'Polymer textures and properties', 'Applications and processing of polymers', 'Composites', 'Electrical, Dielectric, Magnetic, Optical, and Thermal properties', 'Economic, environmental, and societal issues in Materials science and Engg']],
+        ['Computer Programming', ['Introduction to Object Oriented Programming and UML', 'Object-Oriented Analysis and Design', 'Programming Language Fundamentals', 'Advanced Programming Language Fundamentals', 'Exception Handling', 'Graphical User Interface Programming']],
+        ['Environment Science and Engineering', ['Nature and Ecology', 'Natural Systems and Resources', 'Environmental Concerns and Crisis', 'Environmental Impact Assessment', 'Sustainable Development']],
+        ['ECE Laws, Contracts, Ethics, Standards & Safety', ['Fundamentals of the Laws, Obligations and Contracts', 'Pledge of ECE & CSC Guidelines', 'The Board Examination', 'Regulating the ECE Procession (PRC)', 'Practicing the ECE Profession', 'All electronics, electronics communications, or ECE Related Statutes/Laws in the Philippines', 'Safety Standards (Fire etc.)', 'PEC Codes', 'CPD']],
+        ['CAD', ['Introduction to CAD Software and its environment', 'Snapping and construction elements', 'Dimensioning, Plotting and inputting of images']]
+    ],
+    ELEX: [
+        ['DC Electrical Circuits', ['Resistive Network', 'Mesh and Node Equations', 'Network Theorems', 'Transient Analysis', 'Solution to DC Network Problems']],
+        ['AC Electrical Circuits', ['Solution to AC Network Problems', 'Impedance and Admittance', 'Resonance', 'Power in AC Circuits', 'Two-Port Network Parameters and Transfer Function']],
+        ['Electromagnetics', ['Steady Electric and Magnetic Fields', 'Dielectric and Magnetic Materials', 'Coupled and Magnetic Circuits', "Time-Varying Fields and Maxwell's Equation"]],
+        ['Electronic Devices and Circuits', ['Diode Wave Shaping Circuits and Special Diode Applications', 'BJT and FET Small Signal Analysis', 'Diode Equivalent Circuits', 'Voltage Multipliers, Power Supply, and Voltage Regulation', 'Bipolar Junction Transistor and FET', 'Degenerate Semiconductors', 'Semiconductor Physics']],
+        ['Electronic Circuit Analysis and Design', ['BJT and FET Frequency Response', 'Cascade and Cascode Connections', 'Current Mirrors and Current Sources', 'Differential and Operational Amplifier', 'Power Amplifier', 'Timers and Multivibrators', 'Feedback Systems, Oscillators, and Passive and active Filters']],
+        ['Electronic Systems and Design', ["SCR's, UJT, PUT, TRIAC, DIAC, and other Thyristors", 'Programmable Logic Controllers', 'Optoelectronic Devices and Sensors', 'Transducers, Data Acquisition, and Interfacing Techniques', 'Design and Integration in Building Management Systems and HVAC Controls, Security, Safety, and Surveillance Control Systems, and Audio Video and Lighting Controls']],
+        ['Logic Circuits and Switching Theory', ['Boolean Algebra and Logic Gates', 'Combinational Logic Circuits', 'Sequential Logic Circuits', 'Algorithmic State Machine (ASM)', 'Asynchronous Sequential Logic', 'Registers and Counters', 'Logic Families', 'Programmable Logic Device', 'Adders, Subtractors']],
+        ['Microprocessor & Microcontroller Systems and Design', ['Microprocessors', 'Memory Subsystem', 'I/O Subsystem', 'Instruction Set Architecture and Assembly Programming', 'Microcontrollers']],
+        ['Feedback and Control Systems', ['Block Diagram Representation and Signal Flow Graphs', 'LTI Systems and Transient Analysis', 'System Modeling and Transfer Function', 'Poles and Zeros, Root Locus, and Stability Analysis', 'Steady State Analysis and Frequency Response', 'PID Controller Design and Tuning']]
+    ],
+    EST: [
+        ['Signals, Spectra, Signal Processing', ['Classification and Characteristics of signals', 'Sampling theorem and Aliasing', 'Difference equations for FIR and IIR filters', 'Convolution and correlation', 'Z transforms', 'Pole-zero-gain filters', 'Fourier transforms', 'Filtering, FIR/IIR', 'Continuous-time vs. Discrete-time signals', 'Energy and Power signals', 'Fast Fourier Transform (FFT) and Discrete Fourier Transform (DFT) algorithms', 'Laplace transforms (for system stability analysis)', 'Windowing techniques (Hamming, Hanning, Blackman)', "Parseval's Theorem", 'Signal-to-Noise Ratio (SNR) fundamental calculations']],
+        ['Principles of Communications', ['Introduction to Communications Systems', 'Noise', 'Amplitude Modulation', 'Single-Sideband Techniques', 'Frequency Modulation', 'Radio Receivers', 'Pulse Modulation', 'Digital Modulation', 'Broadband Communication System', 'Noise Calculations (Noise Figure, Noise Temperature, Noise Factor)', 'Superheterodyne Receiver Architecture (Intermediate frequency, image frequency rejection, sensitivity, selectivity)', 'Phase Modulation (PM) principles', 'Pre-emphasis and De-emphasis circuits', 'Shannon-Hartley Channel Capacity Theorem', 'AM and FM Transmitter architectures']],
+        ['Digital Communications', ['Introduction to Digital Communications Systems', 'Digital Transmission', 'PAM, PWM, PPM, Pulse Code Modulation', 'Digital Communications', 'Basics of Information Theory, Error Detection', 'FDM, TDM, WDM, FDMA, CDMA, TDMA', 'Line Coding Techniques', 'Delta Modulation and Adaptive Delta Modulation', 'Companding Standards', 'Intersymbol Interference (ISI) and Eye Diagrams', 'Forward Error Correction (FEC) codes', 'Spread Spectrum Techniques']],
+        ['Transmission and Antenna Systems', ['Transmission Lines Circuits, losses and parameters, Matching TL, Smith Chart', 'Radio Wave Propagation, Power Density and Field Strength Calculations', 'Antenna Systems', 'Wave guides, Fiber Optics']],
+        ['Electronics 3: Electronic Systems and Design', ['Optoelectronic Devices and Sensors, Transducers', 'Interfacing techniques, Programmable Logic Controllers', 'Building Management Systems including HVAC Controls', 'Security and Surveillance Control System', 'Audio-Video and Lighting Controls', 'Supervisory Controls and Data Acquisition', 'Fire and Life Safety Controls']],
+        ['Data Communications', ['Introduction to Data Communications', 'Category of Data Communication', 'Configurations and Network Topology', 'Transmission Modes, Two-wire vs. Four-Wire Circuits', 'Types of Synchronization', 'Network Components (Terminal, multiplexer, concentrators, LCU, FEP, Serial Interface)', 'Security, Cryptography', 'Open System Interconnection', 'System Network Architecture, TCP/IP Architecture', 'Character-Oriented Protocols, Bit-Oriented Protocols', 'LAN/MAN/WAN/GAN, ISDN/B-ISDN', 'Virtual LANs (VLANs)', 'Routing and Switching', 'Classful vs. Classless Routing', 'Subnetting & Supernetting', 'IP Addressing Concepts/Network Addressing']]
+    ]
+};
+
+const AI_OUTPUT_RULES = `OUTPUT & FORMATTING RULES (STRICT): 1. Output ONLY a code block. No conversational filler, no introductory text, no markdown outside the code block. Begin immediately with the first question. 2. Format strictly ONE LINE PER QUESTION. 3. Format Structure: Question text A. choice1 B. choice2 C. choice3 D. choice4; Correct Letter. Correct Answer Text. Explanation text. 4. SANITIZE TEXT: Use a semicolon ( ; ) ONLY as the delimiter between the last choice and the answer/explanation section. Do NOT use semicolons within the question text, choices, or explanation anywhere else. 5. Do not number the questions. 6. For equations, convert them into LaTeX format enclosed in $...$. Example: $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$. 7. Plain text only (no smart quotes or hidden characters).
+CHOICE DESIGN RULES: 1. Length Cues: Ensure the correct answer is not noticeably longer or shorter than the distractors. 2. Structural/Grammar Tells: Fix any grammatical mismatches between the stem and the distractors. Ensure uniform sentence structure across all 4 choices. 3. Fluff & Adjective Bloat: Strip out redundant modifiers, overcomplicated phrasing, and self-explaining text from the correct answer. The stem and choices must be concise and direct. 4. Distractor Plausibility: Replace weak distractors (or those using "always/never") with highly plausible alternatives based on real-world conceptual errors. 5. If the correct answer uses "and" or "or", all choices must use "and" or "or".`;
+
+const AI_SAMPLES = String.raw`A capacitor with $10 \text{ mF}$ capacitance discharges from $450 \text{ V}$ to $300 \text{ V}$ in $10 \text{ ms}$. What is the average power delivered during this period? A. $56.25 \text{ kW}$ B. $45.50 \text{ kW}$ C. $22.50 \text{ kW}$ D. $11.25 \text{ kW}$; A. $56.25 \text{ kW}$. Power is change in energy over time using the formula $0.5CV^2$ divided by time.
+
+How much current is required to supply $40 \text{ kcal}$ of heat to boiling water in $2 \text{ minutes}$ using a $110 \text{ V}$ source assuming $1 \text{ cal}$ equals $4.19 \text{ J}$? A. $12.7 \text{ A}$ B. $14.2 \text{ A}$ C. $16.5 \text{ A}$ D. $18.3 \text{ A}$; A. $12.7 \text{ A}$. Total energy in joules divided by time gives power, and power divided by voltage gives current.
+
+Which parameter primarily limits the high-frequency response of a transistor amplifier? A. Internal transistor capacitances B. External coupling capacitances C. Emitter bypass capacitances D. Power decoupling capacitances; A. Internal transistor capacitances. Internal junction capacitances bypass high-frequency signals to ground and set the upper cutoff frequency.
+
+What is the primary cause of a non-zero common-mode gain in an operational amplifier input stage? A. Transistor parameter mismatch B. Finite open-loop voltage C. Source resistance fluctuations D. Slew rate saturation limiting; A. Transistor parameter mismatch. Physical asymmetries between the differential transistor pair prevent perfect cancellation of common-mode signals.
+
+In the constant-current region of an n-channel JFET, how does drain current respond to gate-to-source voltage variations? A. Decreases as voltage becomes more negative B. Increases as voltage becomes more negative C. Decreases as voltage becomes more positive D. Increases as voltage becomes more positive; A. Decreases as voltage becomes more negative. Increasing negative voltage widens the depletion channel and reduces current cross-section.
+
+What happens to the total number of mesh equations when a balanced delta-connected network is transformed into a balanced wye-connected network? A. Decreases by one B. Increases by one C. Remains unchanged D. Decreases by two; A. Decreases by one. The transformation eliminates the internal closed loop of the delta configuration.
+
+How is the output voltage of an LM317 linear voltage regulator primarily adjusted? A. By varying the external resistor ratio B. By changing the input capacitor value C. By modifying the internal bandgap D. By switching the thermal overload; A. By varying the external resistor ratio. The output voltage is programmed via a resistor divider connected to the adjust pin.
+
+Four identical amplifiers are cascaded with each having an isolated lower cutoff frequency of $500 \text{ Hz}$. What is the overall lower cutoff frequency of the system? A. $1149 \text{ Hz}$ B. $1250 \text{ Hz}$ C. $217 \text{ Hz}$ D. $500 \text{ Hz}$; A. $1149 \text{ Hz}$. The overall lower cutoff frequency increases by a factor derived from the number of cascaded stages.
+
+For a common-emitter amplifier characterized by the h-parameter matrix $h = \begin{bmatrix} 1.2 \, \text{k}\Omega & 2.5 \times 10^{-4} \\ 100 & 25 \, \mu\text{S} \end{bmatrix}$, connected to a load resistance $R_L = 10 \, \text{k}\Omega$, what is the power gain? A. $45714$ B. $53333$ C. $64000$ D. $83333$; C. 64000. The current gain is $A_i = \frac{h_{fe}}{1 + h_{oe} R_L} = 80$, the input impedance is $Z_{in} = h_{ie} - h_{re} A_i R_L = 1 \, \text{k}\Omega$, the voltage gain magnitude is $|A_v| = \frac{A_i R_L}{Z_{in}} = 800$, and the power gain is $A_p = |A_v| A_i = 64000$.`;
+
+// Per-subject angles. `prior` is the usual conceptual share when there are few misses; `min`/`max` keep the mix between those shares.
+// `samples` picks which of the 9 sample questions go in the prompt.
+const AI_SUBJECTS = {
+    ELEX: {
+        prior: 0.7, min: 0.2, max: 0.8, samples: [2, 5, 0, 8],
+        difficulty: 'Keep every question answerable in about 2 minutes. Follow the angles below.',
+        concept: [
+            'concept or definition',
+            'cause and effect: what happens to X when Y changes, or why something is done',
+            'applied scenario: a specific circuit, device or system in a short practical setting'],
+        computation: 'computation: 1 to 3 steps, solvable in about 2 minutes with a calculator, realistic clean values. Include some reverse problems (given the overall result, find one component or stage value).'
+    },
+    EST: {
+        prior: 0.7, min: 0.2, max: 0.8, samples: [2, 5, 0, 1],
+        difficulty: 'Keep every question answerable in about 2 minutes. Follow the angles below.',
+        concept: [
+            'concept: definition, principle, function of a component or system, or the term being described',
+            'cause and effect: what happens to X when Y changes, or why something occurs or is impossible',
+            'comparison or application: the key difference between two related techniques, or the right one for a practical situation'],
+        computation: 'computation: 1 to 2 steps with a standard formula, solvable in about 2 minutes, realistic values. Include a few standard reference values that examinees are expected to know.'
+    },
+    MATH: {
+        prior: 0.7, min: 0.2, max: 0.8, samples: [2, 5, 0, 1],
+        difficulty: 'Keep every question answerable in about 2 minutes. Follow the angles below.',
+        concept: [
+            'concept: why a method or theorem is used, what a property implies, what a result means',
+            'classification or behavior: identify the type of response, series behavior or function property from the given equation or data',
+            'formulation: "choose the correct formulation" questions, such as setting up an equation or choosing the right integral or expression',
+            'cause and effect: what happens to X when Y changes',
+            'application: the best method, expression or setup for a stated engineering problem'],
+        computation: 'computation: 1 to 3 steps by hand or calculator.'
+    },
+    GEAS: {
+        prior: 0.85, min: 0.65, max: 0.95, samples: [2, 5, 0, 1],
+        difficulty: 'Difficulty is easy to moderate only. GEAS has no difficult questions, so avoid multi-step puzzles and tricky wording.',
+        concept: [
+            'concept or definition: the term, law, principle, standard or practice being described',
+            'cause and effect: what happens to X when Y changes, or why something is done',
+            'applied scenario: a short practical situation (engineering work, materials, environment, management, laws and standards)'],
+        computation: 'computation: 1 to 2 steps with a standard formula and clean numbers, solvable in about 1 minute. Write computational questions only for topics where a calculation is natural (physics, chemistry, engineering economics, and similar). Use concept questions for the rest.'
+    }
+};
+
+let aiBusy = false, aiAbort = null;
+const aiClip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '...' : s; };
+const getGeminiKey = () => { try { return userStore.getItem('geminiKey') || ''; } catch { return ''; } };
+
+// Outline of the TOS. With `ids` it is the user's format ("- topic" under each course); without, every topic carries its ID.
+function tosOutline(subject, ids) {
+    const out = [];
+    ECE_TOS[subject].forEach(([course, topics], ci) => {
+        const rows = topics.map((t, ti) => ({ id: `${ci + 1}.${ti + 1}`, t })).filter(r => !ids || ids.includes(r.id));
+        if (!rows.length) return;
+        out.push(`### ${ci + 1}.0 ${course}\n` + rows.map(r => ids ? `- ${r.t}` : `${r.id} ${r.t}`).join('\n'));
+    });
+    return out.join('\n\n');
+}
+const tosTopicName = (subject, id) => {
+    const [c, t] = id.split('.').map(Number);
+    const course = ECE_TOS[subject][c - 1];
+    return course && course[1][t - 1] ? { course: course[0], topic: course[1][t - 1] } : null;
+};
+
+function buildTopicPrompt(subject, items) {
+    const qs = items.map((it, i) => `Q${i + 1}: ${aiClip(it.question, 150)}`).join('\n');
+    return `You are mapping missed board exam questions to a Table of Specifications (TOS).
+
+TOS for ${SUBJECT_NAMES[subject]}. Every topic has an ID:
+${tosOutline(subject)}
+
+MISSED QUESTIONS:
+${qs}
+
+For every missed question give:
+- q: its number (the N in QN)
+- topic: the single TOS topic ID it belongs to (for example "4.2"). Use only IDs that appear in the TOS above.
+- type: "computational" if answering it needs a numeric calculation with formulas, otherwise "conceptual".
+Return JSON: {"items":[{"q":1,"topic":"4.2","type":"conceptual"}]} with one entry per missed question.`;
+}
+
+// How many conceptual vs computational questions to write. Follows what the student missed, pulled toward the subject's
+// usual split when there are few misses, and kept within the subject's min/max so neither type disappears.
+function aiMix(conceptualMissed, computationalMissed, n, subject) {
+    const cfg = AI_SUBJECTS[subject], K = 5;
+    const share = (conceptualMissed + cfg.prior * K) / (conceptualMissed + computationalMissed + K);
+    const conceptual = Math.round(n * Math.min(cfg.max, Math.max(cfg.min, share)));
+    return { conceptual, computational: n - conceptual };
+}
+
+function buildQuestionPrompt(subject, ids, n, previous, mix) {
+    const cfg = AI_SUBJECTS[subject];
+    const conceptual = mix.conceptual, computational = mix.computational;
+    const pct = Math.round(conceptual / n * 100);
+    const angles = `Conceptual questions (${conceptual}), spread across these angles:\n${cfg.concept.map(a => '- ' + a).join('\n')}`
+        + (computational ? `\nComputational questions (${computational}):\n- ${cfg.computation}` : '');
+    const prev = previous.length
+        ? `\n\nPREVIOUS QUESTIONS (do not repeat or closely paraphrase any of these):\n${previous.map(q => '- ' + aiClip(q, 80)).join('\n')}`
+        : '';
+    return `generate ${n} multiple choice questions for the ${SUBJECT_NAMES[subject]} topics below that closely mirror the style, length, and difficulty of the actual board exam sample questions in one line per question format. Ensure questions from previous output are not repeated.
+
+Spread the questions across all the topics below so each topic is covered. Write original questions about the topics. Do not copy any question a student has seen.
+
+BOARD EXAM CALIBRATION RULES:
+1. Question Mix: Strictly maintain a ${pct}% conceptual/qualitative (${conceptual} questions) and ${100 - pct}% computational/problem-solving (${computational} questions) distribution.
+2. Choice Conciseness: For conceptual questions, keep choices A, B, C, and D short and crisp (1 to 5 words per choice, typically noun phrases, single-word trends like "Decreases" or "Increases", or short technical terms). Put the scenario or mechanism in the question stem, not inside the choices.
+3. Difficulty: ${cfg.difficulty}
+4. Topic & Practical Balance: Focus on core, high-yield board concepts, fundamental laws, and practical applications rather than overly obscure derivations.
+5. Format Structure: Follow the exact structure of the sample questions: Question text A. choice1 B. choice2 C. choice3 D. choice4; Correct Letter. Correct Answer Text. Concise one-sentence explanation.
+
+ANGLES:
+${angles}
+
+${AI_OUTPUT_RULES}
+
+SAMPLE QUESTIONS (copy the format and style only, not the content):
+${cfg.samples.map(i => AI_SAMPLES.split('\n\n')[i]).join('\n\n')}
+
+TOPICS:
+${tosOutline(subject, ids)}${prev}`;
+}
+
+function aiUserError(message) { const e = new Error(message); e.userMessage = message; return e; }
+
+function geminiError(status, body) {
+    const msg = (body && body.error && body.error.message) || '';
+    if (status === 401 || status === 403 || (status === 400 && /api[_ ]key/i.test(msg)))
+        return aiUserError('Google rejected this key. Check that it was copied in full, or create a new one. ' + (msg ? `(${aiClip(msg, 120)})` : ''));
+    if (status === 429) return aiUserError('This key hit its rate limit or daily quota. Wait a minute and try again, or try again tomorrow.');
+    if (status >= 500) return aiUserError('Gemini is busy right now. Try again in a moment.');
+    return aiUserError(`Gemini error ${status}${msg ? ': ' + aiClip(msg, 200) : ''}`);
+}
+
+async function geminiGenerate({ prompt, json, temperature, signal, thinking, maxTokens }) {
+    const key = getGeminiKey();
+    const generationConfig = { temperature, maxOutputTokens: maxTokens || 32768 };
+    if (thinking) generationConfig.thinkingConfig = { thinkingLevel: thinking };
+    if (json) {
+        generationConfig.responseMimeType = 'application/json';
+        generationConfig.responseSchema = { type: 'OBJECT', required: ['items'], properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', required: ['q', 'topic', 'type'],
+            properties: { q: { type: 'INTEGER' }, topic: { type: 'STRING' }, type: { type: 'STRING', enum: ['conceptual', 'computational'] } } } } } };
+    }
+    let unavailable = null;
+    for (const model of GEMINI_MODELS) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+            let res;
+            try {
+                res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+                    method: 'POST', signal,
+                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig })
+                });
+            } catch (err) {
+                if (err.name === 'AbortError') throw err;
+                throw aiUserError("Couldn't reach Gemini. Check your internet connection and try again.");
+            }
+            const body = await res.json().catch(() => ({}));
+            const msg = (body && body.error && body.error.message) || '';
+            if (res.status === 400 && generationConfig.thinkingConfig && /thinking/i.test(msg)) { delete generationConfig.thinkingConfig; continue; }   // this model doesn't accept that level: retry without it
+            if (res.status === 404) { unavailable = geminiError(404, body); break; }   // model retired: try the next one
+            if (!res.ok) throw geminiError(res.status, body);
+            const cand = body.candidates && body.candidates[0];
+            const text = ((cand && cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('');
+            if (!text.trim()) {
+                const why = body.promptFeedback && body.promptFeedback.blockReason;
+                throw aiUserError(why ? `Gemini declined this request (${why}).` : 'Gemini returned an empty answer. Try again.');
+            }
+            return { text, truncated: !!cand && cand.finishReason === 'MAX_TOKENS' };
+        }
+    }
+    throw unavailable || aiUserError('No Gemini model is available for this key.');
+}
+
+// Step 1: which TOS topic is each missed question from, and is it conceptual or computational?
+// Each answer is remembered in this browser, so a question is only ever sent to Gemini once.
+const aiLabelStore = {
+    load() { try { return JSON.parse(userStore.getItem('aiLabels') || '{}') || {}; } catch { return {}; } },
+    save(labels) {
+        const live = new Set(cloudRetake.map(i => i.id));   // forget labels of items that were removed
+        const keep = {}; Object.keys(labels).forEach(id => { if (live.has(id)) keep[id] = labels[id]; });
+        try { userStore.setItem('aiLabels', JSON.stringify(keep)); } catch {}
+    }
+};
+
+async function aiFindTopics(subject, pool, signal, onStatus) {
+    const labels = aiLabelStore.load();
+    const valid = l => l && tosTopicName(subject, l.t);
+    const fresh = pool.filter(it => !valid(labels[it.id])).slice(0, AI_LABEL_BATCH);   // pool is newest first
+    if (fresh.length) {
+        onStatus(`Step 1 of 2 · Matching ${fresh.length} new missed question${fresh.length === 1 ? '' : 's'} to TOS topics…`);
+        const { text } = await geminiGenerate({ prompt: buildTopicPrompt(subject, fresh), json: true, temperature: 0.1, signal, thinking: 'low', maxTokens: 8192 });
+        let parsed;
+        try { parsed = JSON.parse(text.replace(/^```(?:json)?|```$/gm, '').trim()); } catch { parsed = null; }
+        ((parsed && Array.isArray(parsed.items)) ? parsed.items : []).forEach(r => {
+            const it = fresh[(r && r.q) - 1], id = String((r && r.topic) || '').trim();
+            if (it && tosTopicName(subject, id)) labels[it.id] = { t: id, c: r.type === 'computational' ? 1 : 0 };
+        });
+        aiLabelStore.save(labels);
+    } else onStatus('Step 1 of 2 · Using the topics already matched for your missed questions.');
+    const count = {};
+    let conceptual = 0, computational = 0;
+    pool.forEach(it => {
+        const l = labels[it.id];
+        if (!valid(l)) return;
+        count[l.t] = (count[l.t] || 0) + 1;
+        if (l.c) computational++; else conceptual++;
+    });
+    const ids = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 12);   // most missed first
+    if (!ids.length) throw aiUserError("Gemini couldn't match your questions to TOS topics. Try again.");
+    return { ids, conceptual, computational };
+}
+
+// The answer letter and the answer text can disagree. When the text matches exactly one choice, trust the text.
+const aiNorm = s => String(s).replace(/^[A-D]\.\s*/i, '').replace(/\\text\{([^}]*)\}/g, '$1').replace(/[$\s{}\\,]/g, '').replace(/\.+$/, '').toLowerCase();
+function aiFixAnswer(q) {
+    const want = aiNorm(q.correctAnswerText || '');
+    if (!want) return q;
+    const norm = q.choices.map(aiNorm);
+    if (norm['ABCD'.indexOf(q.answer)] === want) return q;
+    const hits = norm.map((c, i) => c === want ? i : -1).filter(i => i >= 0);
+    if (hits.length === 1) q.answer = 'ABCD'[hits[0]];
+    return q;
+}
+
+function parseAiQuestions(text) {
+    const cleaned = text.replace(/^\s*```.*$/gm, '');
+    return parseSingleLineTxtExam(cleaned, 'AI')
+        .filter(q => q.choices.length === 4 && /^[A-D]$/.test(q.answer) && q.question.length > 10)
+        .map(aiFixAnswer)
+        .map(aiSafe);
+}
+// Question text is shown as page content, so model output is treated as untrusted: only simple formatting tags survive
+function aiSafe(q) {
+    return { ...q, question: cleanTyped(q.question), choices: q.choices.map(cleanTyped),
+             correctAnswerText: cleanTyped(q.correctAnswerText || ''), explanation: cleanTyped(q.explanation || '') };
+}
+
+// Step 2: write the questions from the topics (never from the missed questions themselves)
+async function aiGenerateQuestions(subject, ids, mix, previous, seen, signal, onStatus) {
+    const got = [];
+    for (let round = 0; round < 2 && got.length < AI_COUNT; round++) {
+        const need = AI_COUNT - got.length;
+        const prev = previous.concat(got.map(q => q.question)).slice(-AI_MAX_PREVIOUS);
+        const part = need === AI_COUNT ? mix : (c => ({ conceptual: c, computational: need - c }))(Math.round(need * mix.conceptual / AI_COUNT));
+        const { text } = await geminiGenerate({ prompt: buildQuestionPrompt(subject, ids, need, prev, part), temperature: 0.8, signal });
+        for (const q of parseAiQuestions(text)) {
+            const k = reviewKey(q);
+            if (seen.has(k)) continue;
+            seen.add(k); got.push(q);
+        }
+        if (round === 0 && got.length < AI_COUNT && got.length > 0) onStatus(`Got ${got.length} so far. Writing ${AI_COUNT - got.length} more…`);
+    }
+    return got.slice(0, AI_COUNT);
+}
+
+// ─── AI PRACTICE DIALOG ───
+function aiShowView(view) {
+    document.getElementById('aiKeyView').hidden = view !== 'key';
+    document.getElementById('aiRunView').hidden = view !== 'run';
+    if (view === 'key') {
+        const input = document.getElementById('aiKeyInput');
+        input.value = '';
+        document.getElementById('aiKeyCancel').textContent = getGeminiKey() ? 'Back' : 'Cancel';
+        setTimeout(() => input.focus(), 0);
+    }
+}
+function aiSetStatus(msg, kind) {
+    const el = document.getElementById('aiStatus');
+    el.textContent = msg || '';
+    el.className = 'ai-status' + (kind ? ' ai-' + kind : '');
+    el.hidden = !msg;
+}
+function aiSetBusy(busy) {
+    document.getElementById('aiGo').disabled = busy || !aiItemsFor(activeExamSubject).length;
+    document.getElementById('aiGo').innerHTML = busy ? '<i class="fa-solid fa-spinner fa-spin"></i> Working…' : `<i class="fa-solid fa-wand-magic-sparkles"></i> Generate ${AI_COUNT} questions`;
+    document.getElementById('aiChangeKey').disabled = busy;
+    document.getElementById('aiRemoveKey').disabled = busy;
+}
+const aiItemsFor = subject => uniqueReviewItems(retakeFor(subject)).map(withEdit)
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, AI_MAX_RETAKE);
+
+function openAiDialog() {
+    if (!retakeLoaded || !examsLoaded) { showToast('Still loading your data. Try again in a moment.'); return; }
+    // always the subject shown in the selector: only its Smart Retake items and only its TOS are used
+    const sel = document.getElementById('examSubjectSelector').value;
+    if (AI_SUBJECTS[sel]) activeExamSubject = sel;
+    const subject = activeExamSubject, n = aiItemsFor(subject).length;
+    document.getElementById('aiSummary').textContent = `${SUBJECT_NAMES[subject]} · ${n} Smart Retake item${n === 1 ? '' : 's'} (${SUBJECT_NAMES[subject]} TOS only)`;
+    document.getElementById('aiEmpty').hidden = n > 0;
+    document.getElementById('aiTopics').innerHTML = '';
+    aiSetStatus('');
+    aiSetBusy(false);
+    aiShowView(getGeminiKey() ? 'run' : 'key');
+    const dialog = document.getElementById('aiDialog');
+    if (!dialog.open) dialog.showModal();
+}
+function closeAiDialog() { document.getElementById('aiDialog').close(); }
+
+function saveGeminiKey() {
+    const key = document.getElementById('aiKeyInput').value.trim();
+    if (key.length < 10 || /\s/.test(key)) { document.getElementById('aiKeyError').hidden = false; return; }
+    document.getElementById('aiKeyError').hidden = true;
+    try { userStore.setItem('geminiKey', key); } catch { showToast('This browser would not save the key.'); return; }
+    aiSetStatus('');
+    aiShowView('run');
+}
+function removeGeminiKey() {
+    if (!confirm('Remove your Gemini key from this browser?')) return;
+    try { userStore.removeItem('geminiKey'); } catch {}
+    aiShowView('key');
+}
+
+async function runAiPractice() {
+    if (aiBusy) return;
+    const subject = activeExamSubject;
+    const items = aiItemsFor(subject);
+    if (!items.length) return;
+    if (!getGeminiKey()) { aiShowView('key'); return; }
+    aiBusy = true; aiAbort = new AbortController();
+    aiSetBusy(true);
+    const list = document.getElementById('aiTopics');
+    list.innerHTML = '';
+    try {
+        const found = await aiFindTopics(subject, items, aiAbort.signal, msg => aiSetStatus(msg));
+        const ids = found.ids;
+        const mix = aiMix(found.conceptual, found.computational, AI_COUNT, subject);
+        ids.forEach(id => {
+            const t = tosTopicName(subject, id), li = document.createElement('li');
+            li.textContent = `${t.course} · ${t.topic}`;
+            list.appendChild(li);
+        });
+
+        aiSetStatus(`You missed ${found.conceptual} conceptual and ${found.computational} computational question${found.conceptual + found.computational === 1 ? '' : 's'}, so the exam will have ${mix.conceptual} conceptual and ${mix.computational} problem-solving.\nStep 2 of 2 · Writing ${AI_COUNT} questions on ${ids.length} topic${ids.length === 1 ? '' : 's'}. This can take a minute…`);
+        const prior = ownExams.filter(e => e.subject === subject && /_weakpoints\d+$/.test(e.fileName)).sort((a, b) => (a.uploadedAt || 0) - (b.uploadedAt || 0));
+        const previous = prior.flatMap(e => e.questions).map(q => q.question);
+        const seen = new Set(prior.flatMap(e => e.questions).map(reviewKey));
+        const questions = await aiGenerateQuestions(subject, ids, mix, previous, seen, aiAbort.signal, msg => aiSetStatus(msg));
+        if (!questions.length) throw aiUserError("Gemini's answer wasn't in the expected question format. Try again.");
+
+        const next = prior.reduce((m, e) => Math.max(m, parseInt(e.fileName.match(/(\d+)$/)[1], 10)), 0) + 1;
+        const fileName = `${subject}_weakpoints${String(next).padStart(2, '0')}`;
+        questions.forEach((q, i) => { q.topic = fileName; q.number = i + 1; });
+        window.cloudSync.saveExam({ id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, subject, fileName, questions, uploadedAt: Date.now() });
+        const note = questions.length < AI_COUNT ? ` Only ${questions.length} of ${AI_COUNT} came out usable.` : '';
+        aiSetStatus(`Saved as ${fileName} (${questions.length} questions: about ${mix.conceptual} conceptual, ${mix.computational} problem-solving). Find it under Available Exams.${note}`, 'ok');
+        showToast(`${fileName} saved to your exams.`);
+    } catch (err) {
+        if (err.name === 'AbortError') aiSetStatus('Stopped.');
+        else { console.error('AI practice failed', err); aiSetStatus(err.userMessage || 'Something went wrong. Try again.', 'err'); }
+    } finally {
+        aiBusy = false; aiAbort = null;
+        aiSetBusy(false);
+    }
+}
+document.getElementById('aiDialog').addEventListener('close', () => { if (aiAbort) aiAbort.abort(); });
+document.getElementById('aiSteps').appendChild(document.getElementById('aiStepsTpl').content.cloneNode(true));
+document.getElementById('aiStepsHelp').appendChild(document.getElementById('aiStepsTpl').content.cloneNode(true));
 
 function generateRetake() {
     const harvested = uniqueReviewItems(retakeFor(activeExamSubject));
@@ -3075,7 +3582,14 @@ window.startApp = async ({ uid }) => {
     document.getElementById('rapidModeToggle').checked = savedRapid;
     isRapidMode = savedRapid;
     setExamFont(parseFloat(userStore.getItem('eceExamFontScale')) || 1.15);
-    setInkToolbarHidden(userStore.getItem('eceInkHidden') === 'true');
+    // the drawing bar starts hidden; it only shows if the user turned it on
+    setInkToolbarHidden(userStore.getItem('eceInkHidden') !== 'false');
+
+    // come back to the subject that was open before the refresh
+    const savedSubject = userStore.getItem('eceExamSubject');
+    if (['MATH', 'ELEX', 'GEAS', 'EST'].includes(savedSubject)) activeExamSubject = savedSubject;
+    document.getElementById('examSubjectSelector').value = activeExamSubject;
+    document.getElementById('activeSubjectLabel').textContent = activeExamSubject;
 
     renderProgress();
     loadTimerState();
